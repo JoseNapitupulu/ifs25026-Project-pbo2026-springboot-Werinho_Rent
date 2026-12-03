@@ -1,0 +1,75 @@
+html {
+    --werinho-primary: #2563EB;
+    --werinho-footer: #F3F4F6;
+}
+
+.werinho-page {
+    background: #f7f9fc;
+    min-height: 100%;
+}
+
+.werinho-card {
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, .08);
+}
+
+.werinho-toolbar {
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.summary-row {
+    gap: 12px;
+}
+
+.summary-card {
+    background: #eaf4ff;
+    border-radius: 12px;
+    padding: 12px 18px;
+    min-width: 140px;
+}
+
+.auth-card {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, .12);
+    padding: 24px;
+}
+
+.werinho-dialog-header {
+    background: var(--werinho-primary);
+    color: #ffffff;
+    padding: 12px 16px;
+    border-radius: 8px 8px 0 0;
+    width: 100%;
+}
+
+.werinho-dialog-footer {
+    background: var(--werinho-footer);
+    border-top: 1px solid #e5e7eb;
+    padding: 12px 16px;
+    gap: 10px;
+}
+
+/* Hover pointer untuk seluruh kontrol interaktif */
+vaadin-button,
+vaadin-button:hover,
+vaadin-menu-bar-item,
+vaadin-context-menu-item,
+vaadin-tab,
+[theme~="badge"],
+vaadin-upload::part(button),
+vaadin-upload::part(drop-label) {
+    cursor: pointer;
+}
+
+vaadin-button[disabled],
+vaadin-button[disabled]:hover {
+    cursor: default;
+}
+
+vaadin-grid-sorter {
+    cursor: pointer;
+}

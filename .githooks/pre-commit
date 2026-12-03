@@ -1,0 +1,62 @@
+#!/bin/sh
+# Pre-commit hook: mencegah commit berisi file/kredensial sensitif.
+# Aktifkan dengan: git config core.hooksPath .githooks
+# Bypass (hanya bila yakin false positive): git commit --no-verify
+
+blocked=0
+
+# 1) Blokir path file sensitif yang ikut di-stage
+staged_files=$(git diff --cached --name-only --diff-filter=ACMR)
+for f in $staged_files; do
+  case "$f" in
+    .env|.env.local|*/.env|*/.env.local)
+      echo "BLOCKED: '$f' berisi konfigurasi/rahasia. Gunakan .env.example."
+      blocked=1 ;;
+    *.env|*.env.local)
+      # izinkan template contoh
+      case "$f" in
+        *.env.example) ;;
+        *) echo "BLOCKED: '$f' berisi konfigurasi/rahasia."; blocked=1 ;;
+      esac ;;
+    *.key|*.pem|*.p12|*.pfx|*.jks|*.keystore|*.truststore|*.ppk|id_rsa|id_ed25519)
+      echo "BLOCKED: '$f' adalah file kunci/sertifikat sensitif."
+      blocked=1 ;;
+    .pgpass|*pgpass.conf|*.dump|*.sql.gz|*.sqlite|*.sqlite3|*.db)
+      echo "BLOCKED: '$f' berpotensi berisi data/kredensial database."
+      blocked=1 ;;
+    secrets/*|*/secrets/*|credentials/*|*/credentials/*)
+      echo "BLOCKED: '$f' berada di folder secrets/credentials."
+      blocked=1 ;;
+    *secret*.yml|*secret*.yaml|*secret*.properties|*secret*.json|application-local.*|application-secret.*)
+      echo "BLOCKED: '$f' adalah file konfigurasi rahasia."
+      blocked=1 ;;
+  esac
+done
+
+# 2) Pindai konten yang ditambahkan untuk pola kunci/rahasia berisiko tinggi.
+#    File dokumentasi, template .env, dan folder hook dikecualikan.
+if [ "$blocked" -eq 0 ]; then
+  added=$(git diff --cached --no-color -U0 -- . \
+            ':(exclude).githooks/**' \
+            ':(exclude)*.md' \
+            ':(exclude).env.example' \
+            ':(exclude)Jenkinsfile' | grep -E '^\+' || true)
+
+  if [ -n "$added" ]; then
+    secret_regex='llm_[0-9a-fA-F]{16,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----'
+    if printf '%s\n' "$added" | grep -Eq "$secret_regex"; then
+      echo "BLOCKED: terdeteksi pola kunci/rahasia pada perubahan yang di-stage:"
+      printf '%s\n' "$added" | grep -En "$secret_regex" | head -n 5
+      blocked=1
+    fi
+  fi
+fi
+
+if [ "$blocked" -ne 0 ]; then
+  echo ""
+  echo "Commit dibatalkan. Hapus/unstage file sensitif lalu commit ulang."
+  echo "Bila ini false positive: git commit --no-verify"
+  exit 1
+fi
+
+exit 0
