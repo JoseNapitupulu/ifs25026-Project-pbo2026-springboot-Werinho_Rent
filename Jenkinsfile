@@ -28,7 +28,13 @@ pipeline {
 
         stage('Build & Test') {
             steps {
-                sh './mvnw -B clean verify'
+                sh '''
+                    M2_REPO_ARG=""
+                    if ! (mkdir -p "${HOME}/.m2/repository" 2>/dev/null && touch "${HOME}/.m2/repository/.ci-write-test" 2>/dev/null && rm -f "${HOME}/.m2/repository/.ci-write-test"); then
+                        M2_REPO_ARG="-Dmaven.repo.local=${WORKSPACE}/.m2/repository"
+                    fi
+                    ./mvnw -B -Daether.syncContext.named.factory=rwlock-local ${M2_REPO_ARG} clean verify
+                '''
             }
         }
 
@@ -72,7 +78,13 @@ pipeline {
 
         stage('Package') {
             steps {
-                sh './mvnw -B -DskipTests package'
+                sh '''
+                    M2_REPO_ARG=""
+                    if ! (mkdir -p "${HOME}/.m2/repository" 2>/dev/null && touch "${HOME}/.m2/repository/.ci-write-test" 2>/dev/null && rm -f "${HOME}/.m2/repository/.ci-write-test"); then
+                        M2_REPO_ARG="-Dmaven.repo.local=${WORKSPACE}/.m2/repository"
+                    fi
+                    ./mvnw -B -Daether.syncContext.named.factory=rwlock-local ${M2_REPO_ARG} -DskipTests package
+                '''
                 archiveArtifacts artifacts: 'target/*.jar', fingerprint: true, allowEmptyArchive: true
             }
         }
