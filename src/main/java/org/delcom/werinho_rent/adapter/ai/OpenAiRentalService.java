@@ -61,7 +61,7 @@ public class OpenAiRentalService implements IRentalAiService {
         }
         try {
             ObjectNode body = objectMapper.createObjectNode();
-            body.put("model", model);
+            body.put("model", model == null ? "" : model.trim());
             ArrayNode messages = body.putArray("messages");
             messages.add(objectMapper.createObjectNode()
                     .put("role", "system").put("content", SYSTEM_PROMPT));
@@ -92,7 +92,11 @@ public class OpenAiRentalService implements IRentalAiService {
                         + "). Respons: " + detail);
             }
             JsonNode root = objectMapper.readTree(response.body());
-            String content = root.path("choices").path(0).path("message").path("content").asText("");
+            JsonNode messageNode = root.path("choices").path(0).path("message");
+            String content = messageNode.path("content").asText("");
+            if (content.isBlank()) {
+                content = messageNode.path("reasoning_content").asText("");
+            }
             return parseItems(content);
         } catch (DomainException e) {
             throw e;
@@ -144,10 +148,15 @@ public class OpenAiRentalService implements IRentalAiService {
         String cleaned = content.replace("```json", "").replace("```", "").trim();
         int start = cleaned.indexOf('[');
         int end = cleaned.lastIndexOf(']');
-        if (start < 0 || end < start) {
-            throw new DomainException("Respons AI tidak memuat array JSON.");
+        if (start >= 0 && end >= start) {
+            return cleaned.substring(start, end + 1);
         }
-        return cleaned.substring(start, end + 1);
+        int objStart = cleaned.indexOf('{');
+        int objEnd = cleaned.lastIndexOf('}');
+        if (objStart >= 0 && objEnd >= objStart) {
+            return "[" + cleaned.substring(objStart, objEnd + 1) + "]";
+        }
+        throw new DomainException("Respons AI tidak memuat array JSON.");
     }
 
     private VehicleType parseType(String raw) {

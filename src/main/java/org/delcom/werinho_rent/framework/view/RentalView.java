@@ -248,28 +248,51 @@ public class RentalView extends VerticalLayout {
         save.setEnabled(false);
         Button close = new Button("Tutup", e -> dialog.close());
 
+        UI ui = UI.getCurrent();
+        dialog.addOpenedChangeListener(ev -> {
+            if (!ev.isOpened() && ui != null) {
+                ui.setPollInterval(-1);
+            }
+        });
+
         process.addClickListener(e -> {
             progress.setVisible(true);
             process.setEnabled(false);
             save.setEnabled(false);
-            UI ui = UI.getCurrent();
+            if (ui != null) {
+                ui.setPollInterval(500);
+            }
             String promptValue = prompt.getValue();
             new Thread(() -> {
                 try {
                     List<AiGeneratedRental> items = rentalAiUseCase.generate(promptValue);
-                    ui.access(() -> {
-                        generated.set(items);
-                        preview.setItems(items);
-                        save.setEnabled(!items.isEmpty());
-                        process.setEnabled(true);
-                        progress.setVisible(false);
-                    });
+                    if (ui != null) {
+                        ui.access(() -> {
+                            generated.set(items);
+                            preview.setItems(items);
+                            preview.getDataProvider().refreshAll();
+                            save.setEnabled(!items.isEmpty());
+                            process.setEnabled(true);
+                            progress.setVisible(false);
+                            ui.setPollInterval(-1);
+                            if (items.isEmpty()) {
+                                Notification.show(
+                                        "AI tidak menemukan rekomendasi yang cocok. Pastikan ada kendaraan tersedia di katalog.",
+                                        4000, Notification.Position.TOP_CENTER);
+                            }
+                            ui.push();
+                        });
+                    }
                 } catch (Exception ex) {
-                    ui.access(() -> {
-                        progress.setVisible(false);
-                        process.setEnabled(true);
-                        notifyError(ex.getMessage());
-                    });
+                    if (ui != null) {
+                        ui.access(() -> {
+                            progress.setVisible(false);
+                            process.setEnabled(true);
+                            ui.setPollInterval(-1);
+                            notifyError(ex.getMessage());
+                            ui.push();
+                        });
+                    }
                 }
             }).start();
         });
@@ -290,8 +313,12 @@ public class RentalView extends VerticalLayout {
         footer.setWidthFull();
         footer.setJustifyContentMode(JustifyContentMode.END);
 
-        dialog.add(new VerticalLayout(header, new Paragraph("Beri tahu AI kebutuhan Anda."),
-                prompt, progress, preview), footer);
+        VerticalLayout content = new VerticalLayout(header, new Paragraph("Beri tahu AI kebutuhan Anda."),
+                prompt, progress, preview);
+        content.setPadding(false);
+        content.setWidthFull();
+
+        dialog.add(content, footer);
         dialog.open();
     }
 
