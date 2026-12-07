@@ -28,13 +28,7 @@ pipeline {
 
         stage('Build & Test') {
             steps {
-                sh '''
-                    M2_REPO_ARG=""
-                    if ! (mkdir -p "${HOME}/.m2/repository" 2>/dev/null && touch "${HOME}/.m2/repository/.ci-write-test" 2>/dev/null && rm -f "${HOME}/.m2/repository/.ci-write-test"); then
-                        M2_REPO_ARG="-Dmaven.repo.local=${WORKSPACE}/.m2/repository"
-                    fi
-                    ./mvnw -B -Daether.syncContext.named.factory=rwlock-local ${M2_REPO_ARG} clean verify
-                '''
+                sh './mvnw -B -Dmaven.repo.local="${WORKSPACE}/.m2/repository" -Daether.syncContext.named.factory=rwlock-local clean verify'
             }
         }
 
@@ -78,13 +72,7 @@ pipeline {
 
         stage('Package') {
             steps {
-                sh '''
-                    M2_REPO_ARG=""
-                    if ! (mkdir -p "${HOME}/.m2/repository" 2>/dev/null && touch "${HOME}/.m2/repository/.ci-write-test" 2>/dev/null && rm -f "${HOME}/.m2/repository/.ci-write-test"); then
-                        M2_REPO_ARG="-Dmaven.repo.local=${WORKSPACE}/.m2/repository"
-                    fi
-                    ./mvnw -B -Daether.syncContext.named.factory=rwlock-local ${M2_REPO_ARG} -DskipTests package
-                '''
+                sh './mvnw -B -Dmaven.repo.local="${WORKSPACE}/.m2/repository" -Daether.syncContext.named.factory=rwlock-local -DskipTests package'
                 archiveArtifacts artifacts: 'target/*.jar', fingerprint: true, allowEmptyArchive: true
             }
         }
