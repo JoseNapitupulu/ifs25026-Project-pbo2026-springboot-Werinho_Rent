@@ -1,20 +1,20 @@
 html {
-    --werinho-primary: #2563EB;
-    --werinho-footer: #F3F4F6;
+    --dengke-primary: #2563EB;
+    --dengke-footer: #F3F4F6;
 }
 
-.werinho-page {
+.dengke-page {
     background: #f7f9fc;
     min-height: 100%;
 }
 
-.werinho-card {
+.dengke-card {
     background: #ffffff;
     border-radius: 14px;
     box-shadow: 0 10px 26px rgba(15, 23, 42, .08);
 }
 
-.werinho-toolbar {
+.dengke-toolbar {
     gap: 12px;
     flex-wrap: wrap;
     align-items: flex-end;
@@ -22,13 +22,15 @@ html {
 
 .summary-row {
     gap: 12px;
+    flex-wrap: wrap;
 }
 
 .summary-card {
     background: #eaf4ff;
     border-radius: 12px;
     padding: 12px 18px;
-    min-width: 140px;
+    min-width: 170px;
+    flex: 1 1 170px;
 }
 
 .auth-card {
@@ -38,38 +40,39 @@ html {
     padding: 24px;
 }
 
-.werinho-dialog-header {
-    background: var(--werinho-primary);
+.dengke-dialog-header {
+    background: var(--dengke-primary);
     color: #ffffff;
     padding: 12px 16px;
     border-radius: 8px 8px 0 0;
     width: 100%;
+    box-sizing: border-box;
 }
 
-.werinho-dialog-footer {
-    background: var(--werinho-footer);
+.dengke-dialog-footer {
+    background: var(--dengke-footer);
     border-top: 1px solid #e5e7eb;
     padding: 12px 16px;
     gap: 10px;
+    justify-content: flex-end;
 }
 
 /* Hover pointer untuk seluruh kontrol interaktif */
+a,
 vaadin-button,
 vaadin-button:hover,
+vaadin-drawer-toggle,
 vaadin-menu-bar-item,
 vaadin-context-menu-item,
 vaadin-tab,
 [theme~="badge"],
 vaadin-upload::part(button),
-vaadin-upload::part(drop-label) {
+vaadin-upload::part(drop-label),
+vaadin-grid-sorter {
     cursor: pointer;
 }
 
 vaadin-button[disabled],
 vaadin-button[disabled]:hover {
     cursor: default;
-}
-
-vaadin-grid-sorter {
-    cursor: pointer;
 }

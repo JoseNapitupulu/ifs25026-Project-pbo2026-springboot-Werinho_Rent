@@ -25,7 +25,7 @@ import org.delcom.werinho_rent.framework.auth.AuthSession;
 import org.delcom.werinho_rent.usecase.AuthUseCase;
 
 @Route("login")
-@PageTitle("Masuk - Werinho Rent")
+@PageTitle("Masuk - DengkeLog")
 public class LoginView extends VerticalLayout implements BeforeEnterObserver {
 
     private final AuthUseCase authUseCase;
@@ -44,7 +44,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         setAlignItems(FlexComponent.Alignment.CENTER);
         setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
 
-        H1 title = new H1("Werinho Rent");
+        H1 title = new H1("DengkeLog");
         title.getStyle().set("margin", "0");
 
         username.setWidthFull();
@@ -57,7 +57,8 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         progress.setVisible(false);
         progress.setWidthFull();
 
-        VerticalLayout card = new VerticalLayout(title, new Paragraph("Masuk untuk melanjutkan"),
+        VerticalLayout card = new VerticalLayout(title,
+                new Paragraph("Logbook Tangkapan Ikan Danau Toba"),
                 username, password, progress, submitButton,
                 new Paragraph(new RouterLink("Belum punya akun? Daftar di sini", RegisterView.class)));
         card.addClassName(GridStyles.AUTH_CARD);
@@ -79,7 +80,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
         if (AuthSession.currentUser(userRepository) != null) {
-            event.forwardTo(RentalView.class);
+            event.forwardTo(TangkapanView.class);
         }
     }
 
@@ -89,7 +90,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         try {
             User user = authUseCase.login(username.getValue(), password.getValue());
             AuthSession.login(user);
-            UI.getCurrent().navigate(RentalView.class);
+            UI.getCurrent().navigate(TangkapanView.class);
         } catch (DomainException ex) {
             Notification notification = Notification.show(ex.getMessage());
             notification.addThemeVariants(NotificationVariant.LUMO_ERROR);

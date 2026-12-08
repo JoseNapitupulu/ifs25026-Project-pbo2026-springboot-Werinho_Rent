@@ -11,6 +11,7 @@ import org.springframework.jdbc.support.KeyHolder;
 import javax.sql.DataSource;
 import java.sql.PreparedStatement;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -83,6 +84,6 @@ public class JdbcUserRepository implements IUserRepository {
     public boolean existsByUsername(String username) {
         Integer count = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM users WHERE username = ?", Integer.class, username);
-        return count != null && count > 0;
+        return Objects.requireNonNullElse(count, 0) > 0;
     }
 }

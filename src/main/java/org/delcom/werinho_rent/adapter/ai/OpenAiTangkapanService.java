@@ -1,37 +1,41 @@
 package org.delcom.werinho_rent.adapter.ai;
 
+import org.delcom.werinho_rent.domain.entity.AiGeneratedTangkapan;
+import org.delcom.werinho_rent.domain.entity.MetodeTangkap;
+import org.delcom.werinho_rent.domain.exception.DomainException;
+import org.delcom.werinho_rent.domain.exception.ValidationException;
+import org.delcom.werinho_rent.domain.repository.ITangkapanAiService;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
-import org.delcom.werinho_rent.domain.entity.AiGeneratedRental;
-import org.delcom.werinho_rent.domain.entity.VehicleType;
-import org.delcom.werinho_rent.domain.exception.DomainException;
-import org.delcom.werinho_rent.domain.exception.ValidationException;
-import org.delcom.werinho_rent.domain.repository.IRentalAiService;
 
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Adapter HTTP ke API OpenAI-compatible (OPENAI_ENDPOINT / OPENAI_KEY / OPENAI_MODEL).
+ * Adapter HTTP ke API OpenAI-compatible (OPENAI_ENDPOINT / OPENAI_KEY / OPENAI_MODEL)
+ * untuk mengubah cerita pemancing Danau Toba menjadi daftar catatan tangkapan terstruktur.
  */
-public class OpenAiRentalService implements IRentalAiService {
+public class OpenAiTangkapanService implements ITangkapanAiService {
 
     private static final String SYSTEM_PROMPT = """
-            Anda adalah asisten rental kendaraan. Berdasarkan katalog kendaraan yang tersedia
-            dan permintaan penyewa, hasilkan rekomendasi penyewaan. Balas HANYA dengan JSON array
-            tanpa penjelasan, dengan setiap elemen berformat:
-            {"vehicleName": string, "vehicleType": "BICYCLE"|"MOTORCYCLE"|"CAR",
-             "startDate": "YYYY-MM-DD", "durationDays": number,
-             "estimatedTotalPrice": number, "notes": string}
+            Anda adalah asisten logbook memancing Danau Toba (DengkeLog).
+            Tugas Anda: baca cerita bebas pemancing dan ekstrak setiap catatan tangkapan ikan.
+            Balas HANYA dengan JSON array valid tanpa teks tambahan atau penjelasan, dengan format:
+            [{"jenisIkan": string, "beratGram": number, "metode": "PANCING"|"JARING"|"BUBU", "lokasi": string}]
+            Aturan ekstraksi:
+            1. Jika pemancing menyebut beberapa ekor ikan (misal "dua ikan mujair sekitar 300 gram"),
+               buat entri terpisah untuk setiap ekor jika beratnya per ekor, atau estimasi wajar per catatan.
+            2. Konversi semua satuan berat ke bilangan bulat gram (misal setengah kilo = 500, hampir sekilo = 950, 1.2 kg = 1200).
+            3. Gunakan metode HANYA salah satu dari: "PANCING", "JARING", atau "BUBU".
+            4. Isi lokasi sesuai nama tempat di cerita (misal "Dermaga Balige", "Lumban Silintong", "Danau Toba").
             """;
 
     private final String endpoint;
@@ -42,16 +46,21 @@ public class OpenAiRentalService implements IRentalAiService {
             .connectTimeout(Duration.ofSeconds(15))
             .build();
 
-    public OpenAiRentalService(String endpoint, String apiKey, String model) {
+    public OpenAiTangkapanService(String endpoint, String apiKey, String model) {
         this.endpoint = endpoint;
         this.apiKey = apiKey;
         this.model = model;
     }
 
     @Override
-    public List<AiGeneratedRental> generateRentals(String prompt) throws DomainException {
+    public List<AiGeneratedTangkapan> generateTangkapan(String prompt) throws DomainException {
+        String content = callChatCompletion(prompt);
+        return parseItems(content);
+    }
+
+    private String callChatCompletion(String prompt) throws DomainException {
         if (prompt == null || prompt.isBlank()) {
-            throw new ValidationException("Prompt AI wajib diisi.");
+            throw new ValidationException("Cerita memancing wajib diisi.");
         }
         if (endpoint == null || endpoint.isBlank()) {
             throw new ValidationException("Konfigurasi OPENAI_ENDPOINT belum diatur.");
@@ -67,7 +76,7 @@ public class OpenAiRentalService implements IRentalAiService {
                     .put("role", "system").put("content", SYSTEM_PROMPT));
             messages.add(objectMapper.createObjectNode()
                     .put("role", "user").put("content", prompt));
-            body.put("temperature", 0.7);
+            body.put("temperature", 0.3);
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(resolveUrl()))
@@ -82,8 +91,8 @@ public class OpenAiRentalService implements IRentalAiService {
                     HttpResponse.BodyHandlers.ofString());
             int status = response.statusCode();
             if (status != 200) {
-                String detail = response.body() == null || response.body().isBlank()
-                        ? "(badan respons kosong)" : response.body();
+                String bodyText = response.body();
+                String detail = bodyText.isBlank() ? "(badan respons kosong)" : bodyText;
                 if (status == 401 || status == 403) {
                     throw new DomainException("Layanan AI menolak kredensial (" + status
                             + "). Periksa OPENAI_KEY/OPENAI_ENDPOINT. Respons: " + detail);
@@ -97,7 +106,7 @@ public class OpenAiRentalService implements IRentalAiService {
             if (content.isBlank()) {
                 content = messageNode.path("reasoning_content").asText("");
             }
-            return parseItems(content);
+            return content;
         } catch (DomainException e) {
             throw e;
         } catch (Exception e) {
@@ -116,33 +125,26 @@ public class OpenAiRentalService implements IRentalAiService {
         return base + "/chat/completions";
     }
 
-    private List<AiGeneratedRental> parseItems(String content) throws DomainException {
+    private List<AiGeneratedTangkapan> parseItems(String content) throws DomainException {
         String json = extractJsonArray(content);
         try {
             JsonNode array = objectMapper.readTree(json);
-            if (!array.isArray()) {
-                throw new DomainException("Respons AI bukan berupa array JSON.");
-            }
-            List<AiGeneratedRental> items = new ArrayList<>();
+            List<AiGeneratedTangkapan> items = new ArrayList<>();
             for (JsonNode node : array) {
-                items.add(new AiGeneratedRental(
-                        node.path("vehicleName").asText(null),
-                        parseType(node.path("vehicleType").asText(null)),
-                        parseDate(node.path("startDate").asText(null)),
-                        node.path("durationDays").asInt(1),
-                        node.path("estimatedTotalPrice").asLong(0),
-                        node.path("notes").asText(null)));
+                items.add(new AiGeneratedTangkapan(
+                        node.path("jenisIkan").asText(null),
+                        node.path("beratGram").asLong(0),
+                        parseMetode(node.path("metode").asText(null)),
+                        node.path("lokasi").asText(null)));
             }
             return items;
-        } catch (DomainException e) {
-            throw e;
         } catch (Exception e) {
             throw new DomainException("Gagal membaca respons AI: " + e.getMessage(), e);
         }
     }
 
     private String extractJsonArray(String content) throws DomainException {
-        if (content == null || content.isBlank()) {
+        if (content.isBlank()) {
             throw new DomainException("Respons AI kosong.");
         }
         String cleaned = content.replace("```json", "").replace("```", "").trim();
@@ -159,27 +161,16 @@ public class OpenAiRentalService implements IRentalAiService {
         throw new DomainException("Respons AI tidak memuat array JSON.");
     }
 
-    private VehicleType parseType(String raw) {
+    private MetodeTangkap parseMetode(String raw) {
         if (raw == null) {
             return null;
         }
         String value = raw.trim().toUpperCase(Locale.ROOT);
         return switch (value) {
-            case "BICYCLE", "SEPEDA", "BIKE" -> VehicleType.BICYCLE;
-            case "MOTORCYCLE", "MOTOR", "MOTORBIKE" -> VehicleType.MOTORCYCLE;
-            case "CAR", "MOBIL", "AUTO" -> VehicleType.CAR;
+            case "PANCING", "MEMANCING", "MANCING", "JORAN" -> MetodeTangkap.PANCING;
+            case "JARING", "JALA", "MENJARING" -> MetodeTangkap.JARING;
+            case "BUBU", "PERANGKAP" -> MetodeTangkap.BUBU;
             default -> null;
         };
-    }
-
-    private LocalDate parseDate(String raw) {
-        if (raw == null || raw.isBlank()) {
-            return null;
-        }
-        try {
-            return LocalDate.parse(raw.trim());
-        } catch (Exception e) {
-            return null;
-        }
     }
 }

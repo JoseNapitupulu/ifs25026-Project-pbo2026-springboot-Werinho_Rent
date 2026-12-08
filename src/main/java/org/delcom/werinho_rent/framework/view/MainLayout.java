@@ -20,14 +20,14 @@ import org.delcom.werinho_rent.framework.auth.AuthSession;
 import static com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 
 /**
- * Layout utama: sidebar navigasi + menu avatar (Profil / Keluar) + guard login global.
+ * Layout utama DengkeLog: sidebar navigasi + menu avatar (Profil / Keluar) + guard login global.
  */
 public class MainLayout extends AppLayout implements BeforeEnterObserver {
 
     private final IUserRepository userRepository;
     private final HorizontalLayout userArea = new HorizontalLayout();
     private final RouterLink usersLink = new RouterLink("Pengguna", UsersView.class);
-    private final RouterLink userRentalsLink = new RouterLink("Transaksi Pengguna", UserRentalsView.class);
+    private final RouterLink userCatchesLink = new RouterLink("Tangkapan Pengguna", UserCatchesView.class);
 
     public MainLayout(IUserRepository userRepository) {
         this.userRepository = userRepository;
@@ -37,7 +37,7 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
         addToDrawer(buildDrawer());
 
         DrawerToggle toggle = new DrawerToggle();
-        H2 brand = new H2("Werinho Rent");
+        H2 brand = new H2("DengkeLog");
         brand.getStyle().set("margin", "0").set("font-size", "1.2rem");
         userArea.setAlignItems(Alignment.CENTER);
         userArea.getStyle().set("margin-left", "auto").set("padding-right", "12px");
@@ -48,10 +48,9 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
         VerticalLayout nav = new VerticalLayout();
         nav.setSpacing(false);
         nav.setPadding(true);
-        nav.add(new RouterLink("Transaksi Rental", RentalView.class));
-        nav.add(new RouterLink("Katalog Kendaraan", VehicleView.class));
+        nav.add(new RouterLink("Logbook Tangkapan", TangkapanView.class));
         nav.add(usersLink);
-        nav.add(userRentalsLink);
+        nav.add(userCatchesLink);
         return nav;
     }
 
@@ -64,7 +63,7 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
         }
         boolean admin = user.role() == Role.ADMIN;
         usersLink.setVisible(admin);
-        userRentalsLink.setVisible(admin);
+        userCatchesLink.setVisible(admin);
         renderUserArea(user);
     }
 

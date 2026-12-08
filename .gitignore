@@ -141,3 +141,10 @@ hs_err_pid*
 replay_pid*
 *.class
 .attach_pid*
+
+### CI/CD (Jenkins / Trivy / Sonar) ###
+.trivy-cache/
+trivy-results.sarif
+.scannerwork/
+latest-app.zip
+app.jar

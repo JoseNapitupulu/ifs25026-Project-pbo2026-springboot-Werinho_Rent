@@ -40,13 +40,17 @@ class AuthUseCaseTest {
 
     @Test
     void registerRejectsBlankFields() {
-        assertThrows(ValidationException.class,
-                () -> authUseCase.register("", "", ""));
+        assertThrows(ValidationException.class, () -> authUseCase.register(null, "Budi", "rahasia"));
+        assertThrows(ValidationException.class, () -> authUseCase.register("budi", " ", "rahasia"));
+        assertThrows(ValidationException.class, () -> authUseCase.register("budi", "Budi", ""));
     }
 
     @Test
-    void loginRejectsWrongPassword() throws Exception {
+    void loginRejectsBlankUnknownOrWrongPassword() throws Exception {
         authUseCase.register("budi", "Budi", "rahasia");
+        assertThrows(ValidationException.class, () -> authUseCase.login("", "rahasia"));
+        assertThrows(ValidationException.class, () -> authUseCase.login("budi", " "));
+        assertThrows(ValidationException.class, () -> authUseCase.login("tidak_ada", "rahasia"));
         assertThrows(ValidationException.class, () -> authUseCase.login("budi", "salah"));
     }
 
@@ -60,7 +64,8 @@ class AuthUseCaseTest {
 
     @Test
     void ensureRootAdminSkipsBlank() throws Exception {
-        authUseCase.ensureRootAdmin("", "");
+        authUseCase.ensureRootAdmin("", "admin");
+        authUseCase.ensureRootAdmin("admin", "");
         assertEquals(0, userRepository.findAll().size());
     }
 }

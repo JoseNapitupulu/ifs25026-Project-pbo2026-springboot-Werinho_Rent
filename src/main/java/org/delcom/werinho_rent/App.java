@@ -13,7 +13,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @Push(transport = Transport.LONG_POLLING)
 @StyleSheet(Lumo.STYLESHEET)
 @StyleSheet("styles.css")
-@PWA(name = "Werinho Rent", shortName = "Werinho Rent", iconPath = "icons/icon.png")
+@PWA(name = "DengkeLog", shortName = "DengkeLog", iconPath = "icons/icon.png")
 public class App implements AppShellConfigurator {
 
     public static void main(String[] args) {

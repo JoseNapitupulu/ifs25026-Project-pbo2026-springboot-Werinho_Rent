@@ -1,21 +1,18 @@
 package org.delcom.werinho_rent.config;
 
-import org.delcom.werinho_rent.adapter.ai.OpenAiRentalService;
-import org.delcom.werinho_rent.adapter.presenter.RentalPresenter;
-import org.delcom.werinho_rent.adapter.repository.JdbcRentalRepository;
+import org.delcom.werinho_rent.adapter.ai.OpenAiTangkapanService;
+import org.delcom.werinho_rent.adapter.presenter.TangkapanPresenter;
+import org.delcom.werinho_rent.adapter.repository.JdbcTangkapanRepository;
 import org.delcom.werinho_rent.adapter.repository.JdbcUserRepository;
-import org.delcom.werinho_rent.adapter.repository.JdbcVehicleRepository;
 import org.delcom.werinho_rent.adapter.repository.SchemaInitializer;
 import org.delcom.werinho_rent.adapter.storage.FileStorage;
-import org.delcom.werinho_rent.domain.repository.IRentalAiService;
-import org.delcom.werinho_rent.domain.repository.IRentalRepository;
+import org.delcom.werinho_rent.domain.repository.ITangkapanAiService;
+import org.delcom.werinho_rent.domain.repository.ITangkapanRepository;
 import org.delcom.werinho_rent.domain.repository.IUserRepository;
-import org.delcom.werinho_rent.domain.repository.IVehicleRepository;
 import org.delcom.werinho_rent.usecase.AuthUseCase;
-import org.delcom.werinho_rent.usecase.RentalAiUseCase;
-import org.delcom.werinho_rent.usecase.RentalUseCase;
+import org.delcom.werinho_rent.usecase.TangkapanAiUseCase;
+import org.delcom.werinho_rent.usecase.TangkapanUseCase;
 import org.delcom.werinho_rent.usecase.UserUseCase;
-import org.delcom.werinho_rent.usecase.VehicleUseCase;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
@@ -27,7 +24,7 @@ import javax.sql.DataSource;
 import java.nio.file.Path;
 
 /**
- * Composition root: wiring bean (bukan new tersebar di view).
+ * Composition root: wiring seluruh bean DengkeLog.
  */
 @Configuration
 public class AppConfig {
@@ -39,21 +36,16 @@ public class AppConfig {
     }
 
     @Bean
-    public IVehicleRepository vehicleRepository(DataSource dataSource) {
-        return new JdbcVehicleRepository(dataSource);
+    public ITangkapanRepository tangkapanRepository(DataSource dataSource) {
+        return new JdbcTangkapanRepository(dataSource);
     }
 
     @Bean
-    public IRentalRepository rentalRepository(DataSource dataSource) {
-        return new JdbcRentalRepository(dataSource);
-    }
-
-    @Bean
-    public IRentalAiService rentalAiService(
+    public ITangkapanAiService tangkapanAiService(
             @Value("${OPENAI_ENDPOINT:https://delcom.org/api/v1}") String endpoint,
             @Value("${OPENAI_KEY:key}") String key,
             @Value("${OPENAI_MODEL:nama-model}") String model) {
-        return new OpenAiRentalService(endpoint, key, model);
+        return new OpenAiTangkapanService(endpoint, key, model);
     }
 
     @Bean
@@ -67,26 +59,19 @@ public class AppConfig {
     }
 
     @Bean
-    public VehicleUseCase vehicleUseCase(IVehicleRepository vehicleRepository) {
-        return new VehicleUseCase(vehicleRepository);
+    public TangkapanUseCase tangkapanUseCase(ITangkapanRepository tangkapanRepository) {
+        return new TangkapanUseCase(tangkapanRepository);
     }
 
     @Bean
-    public RentalUseCase rentalUseCase(IRentalRepository rentalRepository,
-                                       IVehicleRepository vehicleRepository) {
-        return new RentalUseCase(rentalRepository, vehicleRepository);
+    public TangkapanAiUseCase tangkapanAiUseCase(ITangkapanAiService tangkapanAiService,
+                                                 TangkapanUseCase tangkapanUseCase) {
+        return new TangkapanAiUseCase(tangkapanAiService, tangkapanUseCase);
     }
 
     @Bean
-    public RentalAiUseCase rentalAiUseCase(IRentalAiService rentalAiService,
-                                           IVehicleRepository vehicleRepository,
-                                           RentalUseCase rentalUseCase) {
-        return new RentalAiUseCase(rentalAiService, vehicleRepository, rentalUseCase);
-    }
-
-    @Bean
-    public RentalPresenter rentalPresenter() {
-        return new RentalPresenter();
+    public TangkapanPresenter tangkapanPresenter() {
+        return new TangkapanPresenter();
     }
 
     @Bean
@@ -109,6 +94,9 @@ public class AppConfig {
             @Override
             public void addResourceHandlers(ResourceHandlerRegistry registry) {
                 String location = Path.of(uploadDir).toAbsolutePath().toUri().toString();
+                if (!location.endsWith("/")) {
+                    location = location + "/";
+                }
                 registry.addResourceHandler("/uploads/**").addResourceLocations(location);
             }
         };

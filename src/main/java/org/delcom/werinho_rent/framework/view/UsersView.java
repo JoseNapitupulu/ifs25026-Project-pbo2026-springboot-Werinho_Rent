@@ -15,7 +15,7 @@ import org.delcom.werinho_rent.framework.auth.AuthSession;
 import org.delcom.werinho_rent.usecase.UserUseCase;
 
 @Route(value = "users", layout = MainLayout.class)
-@PageTitle("Pengguna - Werinho Rent")
+@PageTitle("Pengguna - DengkeLog")
 public class UsersView extends VerticalLayout implements BeforeEnterObserver {
 
     private final UserUseCase userUseCase;
@@ -65,7 +65,7 @@ public class UsersView extends VerticalLayout implements BeforeEnterObserver {
         if (user == null) {
             event.forwardTo(LoginView.class);
         } else if (user.role() != Role.ADMIN) {
-            event.forwardTo(RentalView.class);
+            event.forwardTo(TangkapanView.class);
         }
     }
 }

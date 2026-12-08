@@ -14,12 +14,16 @@ public final class PasswordHasher {
     }
 
     public static String hash(String raw) {
+        return hash(raw, "SHA-256");
+    }
+
+    public static String hash(String raw, String algorithm) {
         try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            MessageDigest digest = MessageDigest.getInstance(algorithm);
             byte[] bytes = digest.digest(raw.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(bytes);
         } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 tidak tersedia", e);
+            throw new IllegalStateException("Algoritma hash tidak tersedia: " + algorithm, e);
         }
     }
 

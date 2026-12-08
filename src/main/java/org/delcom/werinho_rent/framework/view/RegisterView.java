@@ -23,7 +23,7 @@ import org.delcom.werinho_rent.framework.auth.AuthSession;
 import org.delcom.werinho_rent.usecase.AuthUseCase;
 
 @Route("register")
-@PageTitle("Daftar - Werinho Rent")
+@PageTitle("Daftar - DengkeLog")
 public class RegisterView extends VerticalLayout implements BeforeEnterObserver {
 
     private final AuthUseCase authUseCase;
@@ -56,7 +56,7 @@ public class RegisterView extends VerticalLayout implements BeforeEnterObserver 
         progress.setVisible(false);
         progress.setWidthFull();
 
-        VerticalLayout card = new VerticalLayout(title, new Paragraph("Buat akun Werinho Rent baru"),
+        VerticalLayout card = new VerticalLayout(title, new Paragraph("Buat akun DengkeLog baru"),
                 fullName, username, password, progress, submitButton,
                 new Paragraph(new RouterLink("Sudah punya akun? Masuk", LoginView.class)));
         card.addClassName(GridStyles.AUTH_CARD);
@@ -71,7 +71,7 @@ public class RegisterView extends VerticalLayout implements BeforeEnterObserver 
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
         if (AuthSession.currentUser(userRepository) != null) {
-            event.forwardTo(RentalView.class);
+            event.forwardTo(TangkapanView.class);
         }
     }
 

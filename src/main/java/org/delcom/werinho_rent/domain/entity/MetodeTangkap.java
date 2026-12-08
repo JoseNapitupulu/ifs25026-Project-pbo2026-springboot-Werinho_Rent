@@ -1,13 +1,16 @@
 package org.delcom.werinho_rent.domain.entity;
 
-public enum VehicleType {
-    BICYCLE("Sepeda"),
-    MOTORCYCLE("Motor"),
-    CAR("Mobil");
+/**
+ * Metode menangkap ikan di Danau Toba.
+ */
+public enum MetodeTangkap {
+    PANCING("Pancing"),
+    JARING("Jaring"),
+    BUBU("Bubu");
 
     private final String label;
 
-    VehicleType(String label) {
+    MetodeTangkap(String label) {
         this.label = label;
     }
 

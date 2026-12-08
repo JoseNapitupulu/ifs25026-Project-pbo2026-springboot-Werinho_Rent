@@ -11,8 +11,8 @@
     <groupId>org.delcom</groupId>
     <artifactId>ifs25026-Project-pbo2026-springboot-Werinho_Rent</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>Werinho_Rent</name>
-    <description>Aplikasi Rental Kendaraan (sepeda, motor, mobil)</description>
+    <name>DengkeLog</name>
+    <description>DengkeLog: Logbook Tangkapan Ikan Danau Toba dari Cerita Pemancing Berbasis AI</description>
 
     <properties>
         <java.version>25</java.version>
@@ -95,7 +95,6 @@
                     <excludes>
                         <exclude>**/framework/view/**</exclude>
                         <exclude>**/framework/auth/**</exclude>
-                        <exclude>**/App.class</exclude>
                     </excludes>
                 </configuration>
                 <executions>
@@ -111,6 +110,47 @@
                         <goals>
                             <goal>report</goal>
                         </goals>
+                    </execution>
+                    <execution>
+                        <id>jacoco-check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>INSTRUCTION</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>1.00</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>1.00</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>1.00</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>METHOD</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>1.00</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>CLASS</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>1.00</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>

@@ -34,6 +34,14 @@ public class FileStorage {
         return Files.newOutputStream(root.resolve(storedName));
     }
 
+    public Path resolve(String storedName) {
+        Path normalized = root.resolve(storedName).normalize();
+        if (!normalized.startsWith(root)) {
+            throw new IllegalArgumentException("Nama file tidak valid.");
+        }
+        return normalized;
+    }
+
     public String store(String originalName, InputStream inputStream) throws IOException {
         String name = newName(originalName);
         Files.copy(inputStream, root.resolve(name));

@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PasswordHasherTest {
@@ -27,5 +28,10 @@ class PasswordHasherTest {
     @Test
     void verifyRejectsWrongPassword() {
         assertFalse(PasswordHasher.verify("salah", PasswordHasher.hash("rahasia")));
+    }
+
+    @Test
+    void hashThrowsForUnknownAlgorithm() {
+        assertThrows(IllegalStateException.class, () -> PasswordHasher.hash("rahasia", "UNKNOWN-ALGO"));
     }
 }

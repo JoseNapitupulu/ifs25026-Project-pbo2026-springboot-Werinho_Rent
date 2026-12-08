@@ -22,7 +22,7 @@ import org.delcom.werinho_rent.usecase.UserUseCase;
 import static com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 
 @Route(value = "profile", layout = MainLayout.class)
-@PageTitle("Profil - Werinho Rent")
+@PageTitle("Profil - DengkeLog")
 public class ProfileView extends VerticalLayout {
 
     private final UserUseCase userUseCase;
