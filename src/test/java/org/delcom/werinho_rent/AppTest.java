@@ -1,5 +1,9 @@
 package org.delcom.werinho_rent;
 
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import org.delcom.werinho_rent.adapter.repository.InMemoryUserRepository;
 import org.delcom.werinho_rent.adapter.storage.FileStorage;
 import org.delcom.werinho_rent.config.AppConfig;
@@ -8,7 +12,9 @@ import org.delcom.werinho_rent.domain.entity.User;
 import org.delcom.werinho_rent.domain.exception.DomainException;
 import org.delcom.werinho_rent.domain.exception.EntityNotFoundException;
 import org.delcom.werinho_rent.domain.exception.ValidationException;
+import org.delcom.werinho_rent.framework.web.LoginController;
 import org.delcom.werinho_rent.framework.web.UploadController;
+import org.delcom.werinho_rent.usecase.AuthUseCase;
 import org.delcom.werinho_rent.usecase.UserUseCase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -168,5 +174,33 @@ class AppTest {
 
         assertEquals("foto.jpg", useCase.updatePhoto(saved.id(), "foto.jpg").photoPath());
         assertNotNull(new DomainException("msg", new RuntimeException("cause")).getCause());
+    }
+
+    @Test
+    void loginControllerRendersStaticHtmlAndHandlesLogin() throws Exception {
+        InMemoryUserRepository repo = new InMemoryUserRepository();
+        AuthUseCase authUseCase = new AuthUseCase(repo);
+        authUseCase.ensureRootAdmin("admin", "secret");
+        LoginController controller = new LoginController(authUseCase);
+
+        var page = controller.loginPage();
+        assertEquals(HttpStatus.OK, page.getStatusCode());
+        assertTrue(page.getBody().contains("<html lang=\"id\">"));
+        assertTrue(page.getBody().contains("<main>"));
+        assertTrue(page.getBody().contains("id=\"login-username\""));
+
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        HttpSession session = mock(HttpSession.class);
+        when(request.getSession(true)).thenReturn(session);
+
+        var failed = controller.submitLogin("admin", "salah", request, response);
+        assertEquals(HttpStatus.OK, failed.getStatusCode());
+        assertTrue(failed.getBody().contains("role=\"alert\""));
+
+        var success = controller.submitLogin("admin", "secret", request, response);
+        assertEquals(HttpStatus.FOUND, success.getStatusCode());
+        assertEquals("/", success.getHeaders().getLocation().toString());
+        verify(response).addCookie(any(Cookie.class));
     }
 }

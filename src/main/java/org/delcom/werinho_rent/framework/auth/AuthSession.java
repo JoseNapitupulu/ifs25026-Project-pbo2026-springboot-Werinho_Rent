@@ -13,10 +13,10 @@ import org.delcom.werinho_rent.domain.repository.IUserRepository;
  */
 public final class AuthSession {
 
-    private static final String USER_ID_KEY = "dengkelog.userId";
-    private static final String LOGGED_OUT_KEY = "dengkelog.loggedOut";
-    private static final String COOKIE_NAME = "dengkelog_uid";
-    private static final int COOKIE_MAX_AGE = 8 * 60 * 60;
+    public static final String USER_ID_KEY = "dengkelog.userId";
+    public static final String LOGGED_OUT_KEY = "dengkelog.loggedOut";
+    public static final String COOKIE_NAME = "dengkelog_uid";
+    public static final int COOKIE_MAX_AGE = 8 * 60 * 60;
 
     private AuthSession() {
     }

@@ -58,7 +58,7 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
     public void beforeEnter(BeforeEnterEvent event) {
         User user = AuthSession.currentUser(userRepository);
         if (user == null) {
-            event.forwardTo(LoginView.class);
+            event.getUI().getPage().setLocation("/login");
             return;
         }
         boolean admin = user.role() == Role.ADMIN;
@@ -80,7 +80,7 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
         subMenu.addItem("Profil", e -> getUI().ifPresent(ui -> ui.navigate(ProfileView.class)));
         subMenu.addItem("Keluar", e -> {
             AuthSession.logout();
-            getUI().ifPresent(ui -> ui.navigate(LoginView.class));
+            getUI().ifPresent(ui -> ui.getPage().setLocation("/login"));
         });
         userArea.add(menuBar);
     }

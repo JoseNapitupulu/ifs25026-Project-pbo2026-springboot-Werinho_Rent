@@ -117,7 +117,7 @@ public class UserCatchesView extends VerticalLayout implements BeforeEnterObserv
     public void beforeEnter(BeforeEnterEvent event) {
         User user = AuthSession.currentUser(userRepository);
         if (user == null) {
-            event.forwardTo(LoginView.class);
+            event.getUI().getPage().setLocation("/login");
         } else if (user.role() != Role.ADMIN) {
             event.forwardTo(TangkapanView.class);
         }

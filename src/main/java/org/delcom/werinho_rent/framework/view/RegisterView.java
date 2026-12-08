@@ -3,6 +3,7 @@ package org.delcom.werinho_rent.framework.view;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Main;
 import com.vaadin.flow.component.html.Paragraph;
@@ -16,7 +17,6 @@ import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.router.RouterLink;
 import org.delcom.werinho_rent.domain.exception.DomainException;
 import org.delcom.werinho_rent.usecase.AuthUseCase;
 
@@ -58,7 +58,7 @@ public class RegisterView extends VerticalLayout {
 
         VerticalLayout card = new VerticalLayout(title, new Paragraph("Buat akun DengkeLog baru"),
                 fullName, username, password, progress, submitButton,
-                new Paragraph(new RouterLink("Sudah punya akun? Masuk", LoginView.class)));
+                new Paragraph(new Anchor("/login", "Sudah punya akun? Masuk")));
         card.addClassName(GridStyles.AUTH_CARD);
         card.setWidth("360px");
         card.setAlignItems(FlexComponent.Alignment.CENTER);
@@ -75,7 +75,7 @@ public class RegisterView extends VerticalLayout {
             authUseCase.register(username.getValue(), fullName.getValue(), password.getValue());
             Notification notification = Notification.show("Registrasi berhasil. Silakan masuk.");
             notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-            UI.getCurrent().navigate(LoginView.class);
+            UI.getCurrent().getPage().setLocation("/login");
         } catch (DomainException ex) {
             Notification notification = Notification.show(ex.getMessage());
             notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
