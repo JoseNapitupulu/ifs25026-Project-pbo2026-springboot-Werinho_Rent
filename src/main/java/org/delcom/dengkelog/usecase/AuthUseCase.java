@@ -22,6 +22,9 @@ public class AuthUseCase {
         if (isBlank(username) || isBlank(fullName) || isBlank(password)) {
             throw new ValidationException("Username, nama lengkap, dan password wajib diisi.");
         }
+        if (password.length() < 8) {
+            throw new ValidationException("Password minimal 8 karakter.");
+        }
         String trimmedUsername = username.trim();
         if (userRepository.existsByUsername(trimmedUsername)) {
             throw new ValidationException("Username sudah digunakan.");
@@ -47,7 +50,12 @@ public class AuthUseCase {
         if (isBlank(username) || isBlank(password)) {
             return;
         }
-        if (userRepository.findByUsername(username.trim()).isPresent()) {
+        var existing = userRepository.findByUsername(username.trim());
+        if (existing.isPresent()) {
+            User admin = existing.get();
+            if (!PasswordHasher.isBcryptHash(admin.passwordHash())) {
+                userRepository.save(admin.withPasswordHash(PasswordHasher.hash(password)));
+            }
             return;
         }
         User admin = new User(0, username.trim(), PasswordHasher.hash(password),

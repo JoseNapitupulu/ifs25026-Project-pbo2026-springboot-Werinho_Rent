@@ -1,38 +1,39 @@
 package org.delcom.dengkelog;
 
+import org.delcom.dengkelog.domain.PasswordHasher;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import org.delcom.dengkelog.domain.PasswordHasher;
 
 class PasswordHasherTest {
 
     @Test
-    void hashIsDeterministic() {
-        assertEquals(PasswordHasher.hash("rahasia"), PasswordHasher.hash("rahasia"));
-    }
-
-    @Test
-    void hashIsSha256Hex() {
-        assertEquals(64, PasswordHasher.hash("rahasia").length());
+    void hashUsesSaltedBcrypt() {
+        String first = PasswordHasher.hash("rahasia123");
+        String second = PasswordHasher.hash("rahasia123");
+        assertNotEquals(first, second);
+        assertTrue(PasswordHasher.isBcryptHash(first));
     }
 
     @Test
     void verifyAcceptsCorrectPassword() {
-        assertTrue(PasswordHasher.verify("rahasia", PasswordHasher.hash("rahasia")));
+        assertTrue(PasswordHasher.verify("rahasia123", PasswordHasher.hash("rahasia123")));
     }
 
     @Test
-    void verifyRejectsWrongPassword() {
-        assertFalse(PasswordHasher.verify("salah", PasswordHasher.hash("rahasia")));
+    void verifyRejectsWrongOrNullHash() {
+        assertFalse(PasswordHasher.verify("salah123", PasswordHasher.hash("rahasia123")));
+        assertFalse(PasswordHasher.verify("rahasia123", null));
     }
 
     @Test
-    void hashThrowsForUnknownAlgorithm() {
-        assertThrows(IllegalStateException.class, () -> PasswordHasher.hash("rahasia", "UNKNOWN-ALGO"));
+    void detectsBcryptPrefixes() {
+        assertTrue(PasswordHasher.isBcryptHash("$2a$10$example"));
+        assertTrue(PasswordHasher.isBcryptHash("$2b$10$example"));
+        assertTrue(PasswordHasher.isBcryptHash("$2y$10$example"));
+        assertFalse(PasswordHasher.isBcryptHash("legacy-sha256-hex"));
+        assertFalse(PasswordHasher.isBcryptHash(null));
     }
 }

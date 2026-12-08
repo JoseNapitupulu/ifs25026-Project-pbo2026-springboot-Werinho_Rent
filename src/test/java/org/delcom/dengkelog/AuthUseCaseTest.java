@@ -25,42 +25,47 @@ class AuthUseCaseTest {
 
     @Test
     void registerThenLogin() throws Exception {
-        User registered = authUseCase.register("budi", "Budi Santoso", "rahasia");
+        User registered = authUseCase.register("budi", "Budi Santoso", "rahasia123");
         assertEquals(Role.USER, registered.role());
 
-        User loggedIn = authUseCase.login("budi", "rahasia");
+        User loggedIn = authUseCase.login("budi", "rahasia123");
         assertEquals(registered.id(), loggedIn.id());
     }
 
     @Test
     void registerRejectsDuplicateUsername() throws Exception {
-        authUseCase.register("budi", "Budi", "rahasia");
+        authUseCase.register("budi", "Budi", "rahasia123");
         assertThrows(ValidationException.class,
-                () -> authUseCase.register("budi", "Budi Lain", "lain"));
+                () -> authUseCase.register("budi", "Budi Lain", "lain1234"));
     }
 
     @Test
-    void registerRejectsBlankFields() {
-        assertThrows(ValidationException.class, () -> authUseCase.register(null, "Budi", "rahasia"));
-        assertThrows(ValidationException.class, () -> authUseCase.register("budi", " ", "rahasia"));
+    void registerRejectsBlankOrShortFields() {
+        assertThrows(ValidationException.class, () -> authUseCase.register(null, "Budi", "rahasia123"));
+        assertThrows(ValidationException.class, () -> authUseCase.register("budi", " ", "rahasia123"));
         assertThrows(ValidationException.class, () -> authUseCase.register("budi", "Budi", ""));
+        assertThrows(ValidationException.class, () -> authUseCase.register("budi", "Budi", "pendek"));
     }
 
     @Test
     void loginRejectsBlankUnknownOrWrongPassword() throws Exception {
-        authUseCase.register("budi", "Budi", "rahasia");
-        assertThrows(ValidationException.class, () -> authUseCase.login("", "rahasia"));
+        authUseCase.register("budi", "Budi", "rahasia123");
+        assertThrows(ValidationException.class, () -> authUseCase.login("", "rahasia123"));
         assertThrows(ValidationException.class, () -> authUseCase.login("budi", " "));
-        assertThrows(ValidationException.class, () -> authUseCase.login("tidak_ada", "rahasia"));
-        assertThrows(ValidationException.class, () -> authUseCase.login("budi", "salah"));
+        assertThrows(ValidationException.class, () -> authUseCase.login("tidak_ada", "rahasia123"));
+        assertThrows(ValidationException.class, () -> authUseCase.login("budi", "salah123"));
     }
 
     @Test
-    void ensureRootAdminCreatesOnce() throws Exception {
-        authUseCase.ensureRootAdmin("admin", "admin");
-        authUseCase.ensureRootAdmin("admin", "admin");
+    void ensureRootAdminCreatesOnceAndUpgradesLegacyHash() throws Exception {
+        authUseCase.ensureRootAdmin("admin", "admin123");
+        authUseCase.ensureRootAdmin("admin", "admin123");
         assertEquals(1, userRepository.findAll().size());
         assertEquals(Role.ADMIN, userRepository.findByUsername("admin").orElseThrow().role());
+
+        userRepository.save(new User(0, "legacy", "old-sha256-hash", "Legacy Admin", Role.ADMIN, null));
+        authUseCase.ensureRootAdmin("legacy", "admin123");
+        assertEquals("legacy", authUseCase.login("legacy", "admin123").username());
     }
 
     @Test

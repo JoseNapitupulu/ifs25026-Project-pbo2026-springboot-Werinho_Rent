@@ -169,7 +169,8 @@ class AppTest {
         assertThrows(ValidationException.class, () -> useCase.updateFullName(saved.id(), " "));
         assertThrows(ValidationException.class, () -> useCase.updateFullName(saved.id(), null));
 
-        assertNotNull(useCase.updatePassword(saved.id(), "baru123").passwordHash());
+        assertNotNull(useCase.updatePassword(saved.id(), "baru12345").passwordHash());
+        assertThrows(ValidationException.class, () -> useCase.updatePassword(saved.id(), "pendek"));
         assertThrows(ValidationException.class, () -> useCase.updatePassword(saved.id(), ""));
         assertThrows(ValidationException.class, () -> useCase.updatePassword(saved.id(), null));
 

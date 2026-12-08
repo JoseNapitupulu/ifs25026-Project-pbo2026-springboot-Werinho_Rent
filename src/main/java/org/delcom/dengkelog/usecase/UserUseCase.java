@@ -41,6 +41,9 @@ public class UserUseCase {
         if (newPassword == null || newPassword.isBlank()) {
             throw new ValidationException("Password baru wajib diisi.");
         }
+        if (newPassword.length() < 8) {
+            throw new ValidationException("Password baru minimal 8 karakter.");
+        }
         User user = getUser(id);
         return userRepository.save(user.withPasswordHash(PasswordHasher.hash(newPassword)));
     }
