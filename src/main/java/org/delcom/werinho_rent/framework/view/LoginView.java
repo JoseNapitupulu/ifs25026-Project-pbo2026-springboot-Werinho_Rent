@@ -5,40 +5,37 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.Main;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
+import com.vaadin.flow.component.textfield.Autocomplete;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
-import com.vaadin.flow.router.BeforeEnterEvent;
-import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
 import org.delcom.werinho_rent.domain.entity.User;
 import org.delcom.werinho_rent.domain.exception.DomainException;
-import org.delcom.werinho_rent.domain.repository.IUserRepository;
 import org.delcom.werinho_rent.framework.auth.AuthSession;
 import org.delcom.werinho_rent.usecase.AuthUseCase;
 
 @Route("login")
 @PageTitle("Masuk - DengkeLog")
-public class LoginView extends VerticalLayout implements BeforeEnterObserver {
+public class LoginView extends VerticalLayout {
 
     private final AuthUseCase authUseCase;
-    private final IUserRepository userRepository;
 
     private final TextField username = new TextField("Username");
     private final PasswordField password = new PasswordField("Password");
     private final Button submitButton = new Button("Masuk");
     private final ProgressBar progress = new ProgressBar();
 
-    public LoginView(AuthUseCase authUseCase, IUserRepository userRepository) {
+    public LoginView(AuthUseCase authUseCase) {
         this.authUseCase = authUseCase;
-        this.userRepository = userRepository;
 
         setSizeFull();
         setAlignItems(FlexComponent.Alignment.CENTER);
@@ -48,7 +45,9 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         title.getStyle().set("margin", "0");
 
         username.setWidthFull();
+        username.setAutocomplete(Autocomplete.USERNAME);
         password.setWidthFull();
+        password.setAutocomplete(Autocomplete.CURRENT_PASSWORD);
         submitButton.setWidthFull();
         submitButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         submitButton.setId("login-submit");
@@ -56,6 +55,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         progress.setIndeterminate(true);
         progress.setVisible(false);
         progress.setWidthFull();
+        progress.getElement().setAttribute("aria-label", "Memproses login");
 
         VerticalLayout card = new VerticalLayout(title,
                 new Paragraph("Logbook Tangkapan Ikan Danau Toba"),
@@ -65,7 +65,8 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         card.setWidth("360px");
         card.setAlignItems(FlexComponent.Alignment.CENTER);
 
-        add(card);
+        Main main = new Main(card);
+        add(main);
 
         submitButton.addClickListener(event -> doLogin());
     }
@@ -73,15 +74,20 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
     @Override
     protected void onAttach(AttachEvent attachEvent) {
         super.onAttach(attachEvent);
-        username.getElement().executeJs("this.inputElement.id = 'login-username'");
-        password.getElement().executeJs("this.inputElement.id = 'login-password'");
+        bindInputId(username, "login-username");
+        bindInputId(password, "login-password");
     }
 
-    @Override
-    public void beforeEnter(BeforeEnterEvent event) {
-        if (AuthSession.currentUser(userRepository) != null) {
-            event.forwardTo(TangkapanView.class);
-        }
+    private void bindInputId(com.vaadin.flow.component.Component field, String targetId) {
+        field.getElement().executeJs(
+                "const input = this.inputElement;"
+                        + "if (input) {"
+                        + "  const oldId = input.id;"
+                        + "  input.id = $0;"
+                        + "  const lbl = (oldId ? this.querySelector('label[for=\"' + oldId + '\"]') : null) || this.querySelector('label');"
+                        + "  if (lbl) { lbl.setAttribute('for', $0); }"
+                        + "}",
+                targetId);
     }
 
     private void doLogin() {
