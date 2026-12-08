@@ -12,6 +12,7 @@ import javax.sql.DataSource;
 import java.sql.PreparedStatement;
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -53,7 +54,7 @@ public class JdbcTangkapanRepository implements ITangkapanRepository {
                 ps.setTimestamp(7, Timestamp.valueOf(tangkapan.createdAt()));
                 return ps;
             }, keyHolder);
-            return tangkapan.withId(keyHolder.getKey().intValue());
+            return tangkapan.withId(Objects.requireNonNull(keyHolder.getKey()).intValue());
         }
         jdbc.update("UPDATE tangkapan SET jenis_ikan = ?, berat_gram = ?, metode = ?, "
                         + "lokasi = ?, photo_path = ? WHERE id = ?",

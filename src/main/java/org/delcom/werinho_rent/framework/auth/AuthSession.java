@@ -75,6 +75,7 @@ public final class AuthSession {
         Cookie cookie = new Cookie(COOKIE_NAME, userId == null ? "" : String.valueOf(userId));
         cookie.setPath("/");
         cookie.setHttpOnly(true);
+        cookie.setSecure(true);
         cookie.setMaxAge(userId == null ? 0 : COOKIE_MAX_AGE);
         service.getCurrentResponse().addCookie(cookie);
     }

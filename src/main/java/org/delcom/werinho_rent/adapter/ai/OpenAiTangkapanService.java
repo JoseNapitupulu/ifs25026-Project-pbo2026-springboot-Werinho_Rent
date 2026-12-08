@@ -109,6 +109,9 @@ public class OpenAiTangkapanService implements ITangkapanAiService {
             return content;
         } catch (DomainException e) {
             throw e;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new DomainException("Pemanggilan layanan AI terhenti: " + e.getMessage(), e);
         } catch (Exception e) {
             throw new DomainException("Gagal memanggil layanan AI: " + e.getMessage(), e);
         }

@@ -146,5 +146,13 @@ class OpenAiTangkapanServiceTest {
 
         var unreachable = new OpenAiTangkapanService("http://127.0.0.1:1/v1", "secret", "model");
         assertThrows(DomainException.class, () -> unreachable.generateTangkapan("cerita"));
+
+        Thread.currentThread().interrupt();
+        try {
+            assertThrows(DomainException.class, () -> service.generateTangkapan("cerita"));
+            assertTrue(Thread.currentThread().isInterrupted());
+        } finally {
+            Thread.interrupted();
+        }
     }
 }

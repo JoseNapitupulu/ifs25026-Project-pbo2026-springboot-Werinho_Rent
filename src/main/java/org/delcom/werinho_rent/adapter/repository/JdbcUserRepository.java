@@ -49,7 +49,7 @@ public class JdbcUserRepository implements IUserRepository {
                 ps.setString(5, user.photoPath());
                 return ps;
             }, keyHolder);
-            return user.withId(keyHolder.getKey().intValue());
+            return user.withId(Objects.requireNonNull(keyHolder.getKey()).intValue());
         }
         jdbc.update("UPDATE users SET username = ?, password_hash = ?, full_name = ?, "
                         + "role = ?, photo_path = ? WHERE id = ?",
