@@ -25,6 +25,7 @@ server:
       cookie:
         name: DENGKELOGSESSION
         http-only: true
+        same-site: lax
 
 app:
   root-username: ${ROOT_USERNAME:admin}

@@ -1,23 +1,19 @@
 package org.delcom.dengkelog.framework.auth;
 
+import com.vaadin.flow.server.VaadinSession;
+import com.vaadin.flow.server.WrappedSession;
 import org.delcom.dengkelog.domain.entity.User;
 import org.delcom.dengkelog.domain.repository.IUserRepository;
 
-import com.vaadin.flow.server.VaadinService;
-import com.vaadin.flow.server.VaadinSession;
-import com.vaadin.flow.server.WrappedSession;
-import jakarta.servlet.http.Cookie;
-
 /**
- * Menyimpan sesi login pada VaadinSession + HTTP session + cookie.
- * Flag LOGGED_OUT_KEY mencegah sesi dipulihkan kembali setelah logout.
+ * Menyimpan sesi login murni di sisi server (HttpSession / WrappedSession).
+ * Tidak menyimpan atau mempercayai UID/UUID di cookie klien untuk mencegah
+ * pemalsuan sesi (account takeover).
  */
 public final class AuthSession {
 
     public static final String USER_ID_KEY = "dengkelog.userId";
     public static final String LOGGED_OUT_KEY = "dengkelog.loggedOut";
-    public static final String COOKIE_NAME = "dengkelog_uid";
-    public static final int COOKIE_MAX_AGE = 8 * 60 * 60;
 
     private AuthSession() {
     }
@@ -26,14 +22,13 @@ public final class AuthSession {
         WrappedSession session = session();
         session.setAttribute(USER_ID_KEY, user.id());
         session.removeAttribute(LOGGED_OUT_KEY);
-        writeCookie(user.id());
     }
 
     public static void logout() {
         WrappedSession session = session();
         session.removeAttribute(USER_ID_KEY);
         session.setAttribute(LOGGED_OUT_KEY, Boolean.TRUE);
-        writeCookie(null);
+        session.invalidate();
     }
 
     public static User currentUser(IUserRepository userRepository) {
@@ -42,22 +37,14 @@ public final class AuthSession {
             return null;
         }
         WrappedSession session = vaadinSession.getSession();
-        if (Boolean.TRUE.equals(session.getAttribute(LOGGED_OUT_KEY))) {
+        if (session == null || Boolean.TRUE.equals(session.getAttribute(LOGGED_OUT_KEY))) {
             return null;
         }
         Integer userId = (Integer) session.getAttribute(USER_ID_KEY);
         if (userId == null) {
-            userId = readCookie();
-        }
-        if (userId == null) {
             return null;
         }
-        User user = userRepository.findById(userId).orElse(null);
-        if (user == null) {
-            return null;
-        }
-        session.setAttribute(USER_ID_KEY, user.id());
-        return user;
+        return userRepository.findById(userId).orElse(null);
     }
 
     private static WrappedSession session() {
@@ -66,39 +53,5 @@ public final class AuthSession {
             throw new IllegalStateException("Tidak ada sesi Vaadin aktif.");
         }
         return vaadinSession.getSession();
-    }
-
-    private static void writeCookie(Integer userId) {
-        VaadinService service = VaadinService.getCurrent();
-        if (service == null || service.getCurrentResponse() == null) {
-            return;
-        }
-        Cookie cookie = new Cookie(COOKIE_NAME, userId == null ? "" : String.valueOf(userId));
-        cookie.setPath("/");
-        cookie.setHttpOnly(true);
-        cookie.setSecure(true);
-        cookie.setMaxAge(userId == null ? 0 : COOKIE_MAX_AGE);
-        service.getCurrentResponse().addCookie(cookie);
-    }
-
-    private static Integer readCookie() {
-        VaadinService service = VaadinService.getCurrent();
-        if (service == null || service.getCurrentRequest() == null) {
-            return null;
-        }
-        Cookie[] cookies = service.getCurrentRequest().getCookies();
-        if (cookies == null) {
-            return null;
-        }
-        for (Cookie cookie : cookies) {
-            if (COOKIE_NAME.equals(cookie.getName())) {
-                try {
-                    return Integer.valueOf(cookie.getValue());
-                } catch (NumberFormatException e) {
-                    return null;
-                }
-            }
-        }
-        return null;
     }
 }

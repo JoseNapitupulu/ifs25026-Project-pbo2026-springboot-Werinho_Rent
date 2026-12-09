@@ -29,7 +29,7 @@ Aplikasi web **Logbook Tangkapan Ikan Danau Toba dari Cerita Pemancing Berbasis 
 - Registrasi akun baru, login (`/login`), dan logout.
 - Validasi username unik dan panjang password **minimal 8 karakter** saat registrasi maupun ubah password.
 - Password di-hash menggunakan **BCrypt (salted & adaptive)** via `spring-security-crypto` (`BCryptPasswordEncoder`).
-- Sesi bertahan setelah refresh (`VaadinSession` + `HttpSession` + cookie `dengkelog_uid` dengan flag `HttpOnly` & `Secure` + `LOGGED_OUT_KEY`).
+- Sesi bertahan setelah refresh murni di sisi server (`HttpSession` / `DENGKELOGSESSION` dengan `HttpOnly` & `SameSite=Lax`, rotasi session ID saat login, dan `session.invalidate()` saat logout — tanpa cookie UID/UUID klien).
 - Role **ADMIN** dan **USER**, dengan seed admin otomatis dari `ROOT_USERNAME` / `ROOT_PASSWORD`.
 - Halaman **Profil** (`/profile`): ubah nama lengkap, ubah password, dan unggah foto profil.
 

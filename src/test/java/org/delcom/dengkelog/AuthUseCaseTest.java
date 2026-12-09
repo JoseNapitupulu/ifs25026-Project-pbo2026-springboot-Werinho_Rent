@@ -57,15 +57,18 @@ class AuthUseCaseTest {
     }
 
     @Test
-    void ensureRootAdminCreatesOnceAndUpgradesLegacyHash() throws Exception {
+    void ensureRootAdminCreatesOnceAndSyncsPassword() throws Exception {
         authUseCase.ensureRootAdmin("admin", "admin123");
         authUseCase.ensureRootAdmin("admin", "admin123");
         assertEquals(1, userRepository.findAll().size());
         assertEquals(Role.ADMIN, userRepository.findByUsername("admin").orElseThrow().role());
 
+        authUseCase.ensureRootAdmin("admin", "Jose12345");
+        assertEquals("admin", authUseCase.login("admin", "Jose12345").username());
+
         userRepository.save(new User(0, "legacy", "old-sha256-hash", "Legacy Admin", Role.ADMIN, null));
-        authUseCase.ensureRootAdmin("legacy", "admin123");
-        assertEquals("legacy", authUseCase.login("legacy", "admin123").username());
+        authUseCase.ensureRootAdmin("legacy", "Jose12345");
+        assertEquals("legacy", authUseCase.login("legacy", "Jose12345").username());
     }
 
     @Test

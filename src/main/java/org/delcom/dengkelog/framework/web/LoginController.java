@@ -1,8 +1,6 @@
 package org.delcom.dengkelog.framework.web;
 
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import org.delcom.dengkelog.domain.entity.User;
@@ -45,20 +43,13 @@ public class LoginController {
     public ResponseEntity<String> submitLogin(
             @RequestParam(defaultValue = "") String username,
             @RequestParam(defaultValue = "") String password,
-            HttpServletRequest request,
-            HttpServletResponse response) {
+            HttpServletRequest request) {
         try {
             User user = authUseCase.login(username, password);
             HttpSession session = request.getSession(true);
+            request.changeSessionId();
             session.setAttribute(AuthSession.USER_ID_KEY, user.id());
             session.removeAttribute(AuthSession.LOGGED_OUT_KEY);
-
-            Cookie cookie = new Cookie(AuthSession.COOKIE_NAME, String.valueOf(user.id()));
-            cookie.setPath("/");
-            cookie.setHttpOnly(true);
-            cookie.setSecure(true);
-            cookie.setMaxAge(AuthSession.COOKIE_MAX_AGE);
-            response.addCookie(cookie);
 
             return ResponseEntity.status(HttpStatus.FOUND)
                     .location(URI.create("/"))

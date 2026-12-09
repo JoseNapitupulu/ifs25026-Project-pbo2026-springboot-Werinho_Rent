@@ -53,7 +53,8 @@ public class AuthUseCase {
         var existing = userRepository.findByUsername(username.trim());
         if (existing.isPresent()) {
             User admin = existing.get();
-            if (!PasswordHasher.isBcryptHash(admin.passwordHash())) {
+            if (!PasswordHasher.isBcryptHash(admin.passwordHash())
+                    || !PasswordHasher.verify(password, admin.passwordHash())) {
                 userRepository.save(admin.withPasswordHash(PasswordHasher.hash(password)));
             }
             return;

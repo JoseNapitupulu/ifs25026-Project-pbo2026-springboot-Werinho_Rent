@@ -1,8 +1,6 @@
 package org.delcom.dengkelog;
 
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import org.delcom.dengkelog.adapter.repository.InMemoryUserRepository;
@@ -192,17 +190,16 @@ class AppTest {
         assertTrue(page.getBody().contains("id=\"login-username\""));
 
         HttpServletRequest request = mock(HttpServletRequest.class);
-        HttpServletResponse response = mock(HttpServletResponse.class);
         HttpSession session = mock(HttpSession.class);
         when(request.getSession(true)).thenReturn(session);
 
-        var failed = controller.submitLogin("admin", "salah", request, response);
+        var failed = controller.submitLogin("admin", "salah", request);
         assertEquals(HttpStatus.OK, failed.getStatusCode());
         assertTrue(failed.getBody().contains("role=\"alert\""));
 
-        var success = controller.submitLogin("admin", "secret", request, response);
+        var success = controller.submitLogin("admin", "secret", request);
         assertEquals(HttpStatus.FOUND, success.getStatusCode());
         assertEquals("/", success.getHeaders().getLocation().toString());
-        verify(response).addCookie(any(Cookie.class));
+        verify(request).changeSessionId();
     }
 }
