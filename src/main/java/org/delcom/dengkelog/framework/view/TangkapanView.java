@@ -7,6 +7,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Paragraph;
@@ -76,16 +77,68 @@ public class TangkapanView extends VerticalLayout {
         summaryRow.addClassName(GridStyles.SUMMARY_ROW);
         summaryRow.setWidthFull();
 
-        PageCard card = new PageCard("Logbook Tangkapan Ikan Danau Toba");
+        VerticalLayout hero = buildHeroBanner();
+
+        PageCard card = new PageCard("Daftar Catatan Tangkapan");
         card.setHeightFull();
-        card.add(summaryRow);
         card.add(buildToolbar());
         configureGrid();
         card.add(grid);
         card.setFlexGrow(1, grid);
-        add(card);
+        add(hero, summaryRow, card);
+        setFlexGrow(1, card);
 
         refresh();
+    }
+
+    private VerticalLayout buildHeroBanner() {
+        Paragraph eyebrow = new Paragraph("Perairan Danau Toba • Balige, Samosir, Parapat, Silalahi");
+        eyebrow.addClassName("dengke-hero-eyebrow");
+
+        H1 title = new H1("Logbook Tangkapan Ikan");
+        title.addClassName("dengke-hero-title");
+
+        Paragraph subtitle = new Paragraph(
+                "Rekam hasil pancing, jaring, dan bubu secara manual atau ubah cerita lapangan Anda menjadi data terstruktur.");
+        subtitle.addClassName("dengke-hero-sub");
+
+        VerticalLayout titleBlock = new VerticalLayout(eyebrow, title, subtitle);
+        titleBlock.setPadding(false);
+        titleBlock.setSpacing(false);
+
+        Button aiBtn = new Button("Generate AI", e -> openAiDialog(""));
+        aiBtn.addClassName("dengke-hero-btn-ghost");
+
+        Button addBtn = new Button("Catat Tangkapan", e -> openFormDialog(null));
+        addBtn.addClassName("dengke-hero-btn-sky");
+
+        HorizontalLayout actions = new HorizontalLayout(aiBtn, addBtn);
+        actions.setAlignItems(Alignment.CENTER);
+        actions.getStyle().set("flex-wrap", "wrap");
+
+        HorizontalLayout topRow = new HorizontalLayout(titleBlock, actions);
+        topRow.setWidthFull();
+        topRow.setJustifyContentMode(JustifyContentMode.BETWEEN);
+        topRow.setAlignItems(Alignment.CENTER);
+        topRow.getStyle().set("flex-wrap", "wrap").set("gap", "16px");
+
+        TextField quickStory = new TextField();
+        quickStory.setPlaceholder(
+                "Ceritakan tangkapan hari ini... mis. Pagi di Dermaga Balige dapat dua mujair 300g dan ikan mas sekilo");
+        quickStory.setWidthFull();
+        quickStory.addClassName("dengke-hero-ai-input");
+
+        Button extractBtn = new Button("Ekstrak Cerita AI", e -> openAiDialog(quickStory.getValue()));
+        extractBtn.addClassName("dengke-hero-btn-white");
+
+        HorizontalLayout aiBar = new HorizontalLayout(quickStory, extractBtn);
+        aiBar.addClassName("dengke-hero-ai-bar");
+        aiBar.setFlexGrow(1, quickStory);
+
+        VerticalLayout hero = new VerticalLayout(topRow, aiBar);
+        hero.addClassName("dengke-hero");
+        hero.setSpacing(true);
+        return hero;
     }
 
     private HorizontalLayout buildToolbar() {
@@ -106,7 +159,7 @@ public class TangkapanView extends VerticalLayout {
         Button addBtn = new Button("Tambah Tangkapan", e -> openFormDialog(null));
         addBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
-        Button aiBtn = new Button("Generate AI", e -> openAiDialog());
+        Button aiBtn = new Button("Generate AI", e -> openAiDialog(""));
         aiBtn.addThemeVariants(ButtonVariant.LUMO_SUCCESS);
 
         HorizontalLayout toolbar = new HorizontalLayout(search, metodeFilter, sortOption, addBtn, aiBtn);
@@ -327,7 +380,7 @@ public class TangkapanView extends VerticalLayout {
         dialog.open();
     }
 
-    private void openAiDialog() {
+    private void openAiDialog(String initialStory) {
         Dialog dialog = new Dialog();
         dialog.setWidth("680px");
         dialog.setMaxWidth("92vw");
@@ -343,6 +396,9 @@ public class TangkapanView extends VerticalLayout {
                 "Contoh: Pagi tadi mancing di dermaga Balige, dapat dua ikan mujair sekitar 300 gram "
                         + "dan satu ikan mas hampir sekilo. Sorenya pasang bubu di Lumban Silintong, "
                         + "dapat pora-pora setengah kilo.");
+        if (initialStory != null && !initialStory.isBlank()) {
+            promptArea.setValue(initialStory.trim());
+        }
 
         ProgressBar progress = new ProgressBar();
         progress.setIndeterminate(true);

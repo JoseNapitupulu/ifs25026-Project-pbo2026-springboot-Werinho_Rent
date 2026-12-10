@@ -29,7 +29,8 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
 
     private final IUserRepository userRepository;
     private final HorizontalLayout userArea = new HorizontalLayout();
-    private final RouterLink usersLink = new RouterLink("Pengguna", UsersView.class);
+    private final Span adminSectionLabel = new Span("Administrasi");
+    private final RouterLink usersLink = new RouterLink("Daftar Pengguna", UsersView.class);
     private final RouterLink userCatchesLink = new RouterLink("Tangkapan Pengguna", UserCatchesView.class);
 
     public MainLayout(IUserRepository userRepository) {
@@ -41,21 +42,21 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
 
         DrawerToggle toggle = new DrawerToggle();
         toggle.setAriaLabel("Buka menu navigasi");
-        Div navbarBrand = buildBrand();
+        Div navbarBrand = buildBrand(false);
         userArea.setAlignItems(Alignment.CENTER);
         userArea.getStyle().set("margin-left", "auto").set("padding-right", "16px");
         addToNavbar(toggle, navbarBrand, userArea);
     }
 
-    private Div buildBrand() {
+    private Div buildBrand(boolean lightTone) {
         Image mark = new Image("/icons/dengkelog-mark.png", "Logo DengkeLog");
         mark.addClassName("dengke-brand-icon");
 
         Span dengke = new Span("Dengke");
         Span log = new Span("Log");
-        log.addClassName("dengke-brand-accent");
+        log.addClassName(lightTone ? "dengke-brand-accent-light" : "dengke-brand-accent");
         Span wordmark = new Span(dengke, log);
-        wordmark.addClassName("dengke-brand-word");
+        wordmark.addClassName(lightTone ? "dengke-brand-word-light" : "dengke-brand-word");
 
         Div brand = new Div(mark, wordmark);
         brand.addClassName("dengke-brand");
@@ -63,12 +64,17 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
     }
 
     private VerticalLayout buildDrawer() {
-        Div drawerHeader = new Div(buildBrand());
+        Div drawerHeader = new Div(buildBrand(true));
         drawerHeader.getStyle()
-                .set("padding", "14px 16px")
-                .set("border-bottom", "1px solid #E2E8F0")
+                .set("padding", "14px 18px")
+                .set("border-bottom", "1px solid rgba(255, 255, 255, 0.10)")
                 .set("width", "100%")
                 .set("box-sizing", "border-box");
+
+        Span mainSectionLabel = new Span("Menu Utama");
+        mainSectionLabel.addClassName("dengke-nav-section");
+        adminSectionLabel.addClassName("dengke-nav-section");
+        adminSectionLabel.getStyle().set("margin-top", "12px");
 
         RouterLink logbookLink = new RouterLink("Logbook Tangkapan", TangkapanView.class);
         RouterLink profileLink = new RouterLink("Profil Akun", ProfileView.class);
@@ -77,7 +83,9 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
         usersLink.addClassName("dengke-nav-link");
         userCatchesLink.addClassName("dengke-nav-link");
 
-        VerticalLayout links = new VerticalLayout(logbookLink, profileLink, usersLink, userCatchesLink);
+        VerticalLayout links = new VerticalLayout(
+                mainSectionLabel, logbookLink, profileLink,
+                adminSectionLabel, usersLink, userCatchesLink);
         links.setSpacing(false);
         links.setPadding(true);
         links.getStyle().set("gap", "4px");
@@ -97,6 +105,7 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
             return;
         }
         boolean admin = user.role() == Role.ADMIN;
+        adminSectionLabel.setVisible(admin);
         usersLink.setVisible(admin);
         userCatchesLink.setVisible(admin);
         renderUserArea(user);

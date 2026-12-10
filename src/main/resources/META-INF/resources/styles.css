@@ -1,18 +1,18 @@
 /* =========================================================
- * DengkeLog — Lake Toba Editorial Design System (Vaadin Lumo)
+ * DengkeLog — Lake Toba Editorial Design System v2 (Vaadin)
  * ========================================================= */
 
 html {
     --dengke-primary: #0B4F6C;
     --dengke-primary-hover: #093E55;
-    --dengke-primary-soft: rgba(11, 79, 108, 0.10);
+    --dengke-sidebar: #092433;
     --dengke-accent: #0284C7;
-    --dengke-sky: #38BDF8;
-    --dengke-bg: #F8FAFC;
+    --dengke-sky: #0EA5E9;
+    --dengke-sky-soft: #7DD3FC;
     --dengke-auth-bg: #E4EAEF;
-    --dengke-surface: #FFFFFF;
+    --dengke-surface: rgba(255, 255, 255, 0.92);
     --dengke-auth-surface: #FAFBFD;
-    --dengke-border: #E2E8F0;
+    --dengke-border: rgba(203, 213, 225, 0.78);
     --dengke-text: #0F172A;
     --dengke-muted: #475569;
     --dengke-footer: #F8FAFC;
@@ -25,28 +25,30 @@ html {
     --lumo-base-color: #FFFFFF;
     --lumo-body-text-color: #0F172A;
     --lumo-secondary-text-color: #475569;
-    --lumo-border-radius-m: 0.5rem;
-    --lumo-border-radius-l: 0.75rem;
+    --lumo-border-radius-m: 0.625rem;
+    --lumo-border-radius-l: 0.875rem;
     --lumo-font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
 body {
-    background: var(--dengke-bg);
+    background: linear-gradient(135deg, #D5E1E9 0%, #E1E9EF 52%, #CEDBE4 100%);
     color: var(--dengke-text);
+    min-height: 100vh;
 }
 
-/* App Shell: Topbar & Sidebar */
+/* App Shell: Frosted Topbar & Deep Lake-Teal Sidebar (#092433) */
 vaadin-app-layout::part(navbar) {
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--dengke-border);
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.35);
     box-shadow: none;
     min-height: 64px;
 }
 
 vaadin-app-layout::part(drawer) {
-    background: #FFFFFF;
-    border-right: 1px solid var(--dengke-border);
+    background: var(--dengke-sidebar);
+    border-right: 1px solid rgba(255, 255, 255, 0.10);
+    color: #F1F5F9;
 }
 
 .dengke-brand {
@@ -61,10 +63,10 @@ vaadin-app-layout::part(drawer) {
     height: 36px;
     border-radius: 10px;
     background: #FFFFFF;
-    border: 1px solid var(--dengke-border);
+    border: 1px solid rgba(255, 255, 255, 0.45);
     padding: 3px;
     object-fit: contain;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    box-shadow: 0 2px 6px rgba(6, 27, 37, 0.25);
 }
 
 .dengke-brand-word {
@@ -74,8 +76,28 @@ vaadin-app-layout::part(drawer) {
     color: #0B172A;
 }
 
+.dengke-brand-word-light {
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+}
+
 .dengke-brand-accent {
     color: var(--dengke-accent);
+}
+
+.dengke-brand-accent-light {
+    color: #38BDF8;
+}
+
+.dengke-nav-section {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #94A3B8;
+    padding: 8px 12px 4px;
 }
 
 .dengke-nav-link {
@@ -84,41 +106,137 @@ vaadin-app-layout::part(drawer) {
     gap: 10px;
     width: 100%;
     padding: 10px 12px;
-    border-radius: 8px;
+    border-radius: 12px;
     font-size: 0.875rem;
     font-weight: 500;
-    color: #475569;
+    color: #CBD5E1;
     text-decoration: none;
+    border: 1px solid transparent;
     transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-                color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+                color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
     box-sizing: border-box;
 }
 
 .dengke-nav-link:hover {
-    background: #F1F5F9;
-    color: #0F172A;
+    background: rgba(255, 255, 255, 0.09);
+    color: #FFFFFF;
 }
 
 .dengke-nav-link[highlight] {
-    background: var(--dengke-primary-soft);
-    color: var(--dengke-primary);
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
     font-weight: 600;
 }
 
-/* Main Page & Editorial Card */
+/* Main Page & Frosted Editorial Cards */
 .dengke-page {
-    background: var(--dengke-bg);
+    background: transparent;
     min-height: 100%;
     padding: 24px 32px !important;
     max-width: 1280px;
     margin: 0 auto;
+    gap: 20px !important;
 }
 
 .dengke-card {
     background: var(--dengke-surface);
+    backdrop-filter: blur(8px);
     border: 1px solid var(--dengke-border);
-    border-radius: 14px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+/* Scenic Danau Toba Hero Banner */
+.dengke-hero {
+    position: relative;
+    width: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    background:
+        linear-gradient(to right, rgba(6, 29, 40, 0.94) 0%, rgba(9, 44, 61, 0.85) 55%, rgba(11, 79, 108, 0.72) 100%),
+        url('/icons/toba-hero.jpg') center / cover no-repeat;
+    border: 1px solid rgba(11, 79, 108, 0.35);
+    color: #FFFFFF;
+    padding: 24px 28px !important;
+    box-shadow: 0 10px 24px rgba(6, 27, 37, 0.16);
+    box-sizing: border-box;
+}
+
+.dengke-hero-eyebrow {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #7DD3FC;
+    margin: 0;
+}
+
+.dengke-hero-title {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+    margin: 4px 0 6px;
+}
+
+.dengke-hero-sub {
+    font-size: 0.88rem;
+    color: rgba(226, 232, 240, 0.92);
+    margin: 0;
+    max-width: 620px;
+}
+
+.dengke-hero-ai-bar {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(2, 6, 23, 0.36);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-sizing: border-box;
+    align-items: center;
+    gap: 10px;
+}
+
+.dengke-hero-ai-input {
+    --lumo-contrast-10pct: rgba(255, 255, 255, 0.14);
+    --lumo-body-text-color: #FFFFFF;
+    --lumo-secondary-text-color: #CBD5E1;
+}
+
+.dengke-hero-ai-input::part(input-field) {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
+}
+
+.dengke-hero-btn-ghost {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+}
+
+.dengke-hero-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.22) !important;
+}
+
+.dengke-hero-btn-sky {
+    background: #0EA5E9 !important;
+    color: #FFFFFF !important;
+}
+
+.dengke-hero-btn-sky:hover {
+    background: #0284C7 !important;
+}
+
+.dengke-hero-btn-white {
+    background: #FFFFFF !important;
+    color: #092433 !important;
+    font-weight: 600;
+}
+
+.dengke-hero-btn-white:hover {
+    background: #F1F5F9 !important;
 }
 
 .dengke-toolbar {
@@ -127,38 +245,33 @@ vaadin-app-layout::part(drawer) {
     align-items: flex-end;
 }
 
-/* 4-Column Architectural Summary Strip */
+/* 4-Card Frosted KPI Summary Grid */
 .summary-row {
     display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 0 !important;
-    background: #FFFFFF;
-    border: 1px solid var(--dengke-border);
-    border-radius: 12px;
-    overflow: hidden;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px !important;
     width: 100%;
+    background: transparent;
 }
 
 .summary-card {
-    background: #FFFFFF;
-    border-radius: 0;
-    border-right: 1px solid var(--dengke-border);
-    padding: 16px 20px;
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--dengke-border);
+    border-radius: 16px;
+    padding: 18px 20px;
     min-width: 0;
-}
-
-.summary-card:last-child {
-    border-right: none;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
 }
 
 .summary-label {
-    font-size: 0.75rem;
-    font-weight: 500;
+    font-size: 0.76rem;
+    font-weight: 600;
     color: #64748B;
 }
 
 .summary-value {
-    font-size: 1.45rem;
+    font-size: 1.55rem;
     font-weight: 700;
     color: #0F172A;
     font-variant-numeric: tabular-nums;
@@ -166,7 +279,7 @@ vaadin-app-layout::part(drawer) {
 }
 
 .summary-sub {
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     color: #64748B;
     font-variant-numeric: tabular-nums;
 }
@@ -255,7 +368,7 @@ vaadin-app-layout::part(drawer) {
 
 /* Dialogs */
 .dengke-dialog-header {
-    background: var(--dengke-primary);
+    background: var(--dengke-sidebar);
     color: #FFFFFF;
     padding: 14px 18px;
     border-radius: 10px 10px 0 0;
@@ -274,8 +387,9 @@ vaadin-app-layout::part(drawer) {
 /* Grid & Badges */
 vaadin-grid {
     border: 1px solid var(--dengke-border);
-    border-radius: 10px;
+    border-radius: 12px;
     overflow: hidden;
+    background: #FFFFFF;
 }
 
 /* Hover pointer untuk seluruh kontrol interaktif */
@@ -302,11 +416,7 @@ vaadin-button[disabled]:hover {
     .dengke-page {
         padding: 16px !important;
     }
-    .summary-card {
-        border-right: none;
-        border-bottom: 1px solid var(--dengke-border);
-    }
-    .summary-card:last-child {
-        border-bottom: none;
+    .dengke-hero {
+        padding: 18px !important;
     }
 }
