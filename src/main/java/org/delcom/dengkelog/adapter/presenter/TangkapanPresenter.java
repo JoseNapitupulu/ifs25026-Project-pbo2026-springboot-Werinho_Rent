@@ -1,10 +1,10 @@
 package org.delcom.dengkelog.adapter.presenter;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
-import java.util.Random;
 
 import org.delcom.dengkelog.domain.entity.Tangkapan;
 import org.delcom.dengkelog.usecase.TangkapanSummary;
@@ -22,7 +22,7 @@ public class TangkapanPresenter {
             "Waktu pagi dan menjelang senja umumnya produktif untuk memancing di pinggiran danau.",
             "Gunakan fitur Generate AI untuk mencatat banyak tangkapan sekaligus dari cerita singkat.");
 
-    private final Random random = new Random();
+    private final SecureRandom random = new SecureRandom();
 
     public String formatWeight(long beratGram) {
         return String.format(Locale.US, "%,d g (%.2f kg)", beratGram, beratGram / 1000.0);
