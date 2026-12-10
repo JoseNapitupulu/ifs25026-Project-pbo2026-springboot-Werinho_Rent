@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TangkapanPresenterTest {
@@ -31,5 +32,6 @@ class TangkapanPresenterTest {
 
         assertEquals("-", presenter.formatTimestamp(null));
         assertTrue(presenter.formatTimestamp(tangkapan.createdAt()).contains("2026"));
+        assertFalse(presenter.randomFishingTip().isBlank());
     }
 }
