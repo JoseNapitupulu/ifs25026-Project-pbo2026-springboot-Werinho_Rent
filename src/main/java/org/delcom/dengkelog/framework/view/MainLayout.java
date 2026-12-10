@@ -5,7 +5,9 @@ import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.contextmenu.SubMenu;
-import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Image;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -34,24 +36,56 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
         this.userRepository = userRepository;
 
         setPrimarySection(Section.DRAWER);
-        setDrawerOpened(false);
+        setDrawerOpened(true);
         addToDrawer(buildDrawer());
 
         DrawerToggle toggle = new DrawerToggle();
-        H2 brand = new H2("DengkeLog");
-        brand.getStyle().set("margin", "0").set("font-size", "1.2rem");
+        toggle.setAriaLabel("Buka menu navigasi");
+        Div navbarBrand = buildBrand();
         userArea.setAlignItems(Alignment.CENTER);
-        userArea.getStyle().set("margin-left", "auto").set("padding-right", "12px");
-        addToNavbar(toggle, brand, userArea);
+        userArea.getStyle().set("margin-left", "auto").set("padding-right", "16px");
+        addToNavbar(toggle, navbarBrand, userArea);
+    }
+
+    private Div buildBrand() {
+        Image mark = new Image("/icons/dengkelog-mark.png", "Logo DengkeLog");
+        mark.addClassName("dengke-brand-icon");
+
+        Span dengke = new Span("Dengke");
+        Span log = new Span("Log");
+        log.addClassName("dengke-brand-accent");
+        Span wordmark = new Span(dengke, log);
+        wordmark.addClassName("dengke-brand-word");
+
+        Div brand = new Div(mark, wordmark);
+        brand.addClassName("dengke-brand");
+        return brand;
     }
 
     private VerticalLayout buildDrawer() {
-        VerticalLayout nav = new VerticalLayout();
+        Div drawerHeader = new Div(buildBrand());
+        drawerHeader.getStyle()
+                .set("padding", "14px 16px")
+                .set("border-bottom", "1px solid #E2E8F0")
+                .set("width", "100%")
+                .set("box-sizing", "border-box");
+
+        RouterLink logbookLink = new RouterLink("Logbook Tangkapan", TangkapanView.class);
+        RouterLink profileLink = new RouterLink("Profil Akun", ProfileView.class);
+        logbookLink.addClassName("dengke-nav-link");
+        profileLink.addClassName("dengke-nav-link");
+        usersLink.addClassName("dengke-nav-link");
+        userCatchesLink.addClassName("dengke-nav-link");
+
+        VerticalLayout links = new VerticalLayout(logbookLink, profileLink, usersLink, userCatchesLink);
+        links.setSpacing(false);
+        links.setPadding(true);
+        links.getStyle().set("gap", "4px");
+
+        VerticalLayout nav = new VerticalLayout(drawerHeader, links);
         nav.setSpacing(false);
-        nav.setPadding(true);
-        nav.add(new RouterLink("Logbook Tangkapan", TangkapanView.class));
-        nav.add(usersLink);
-        nav.add(userCatchesLink);
+        nav.setPadding(false);
+        nav.setSizeFull();
         return nav;
     }
 

@@ -195,16 +195,17 @@ public class TangkapanView extends VerticalLayout {
 
     private VerticalLayout summaryCard(String label, String value, String subtitle) {
         Span lbl = new Span(label);
-        lbl.getStyle().set("font-size", "0.8rem").set("opacity", "0.75");
+        lbl.addClassName("summary-label");
         Span val = new Span(value);
-        val.getStyle().set("font-size", "1.15rem").set("font-weight", "700").set("color", "#1e3a8a");
+        val.addClassName("summary-value");
         Span sub = new Span(subtitle);
-        sub.getStyle().set("font-size", "0.75rem").set("opacity", "0.7");
+        sub.addClassName("summary-sub");
 
         VerticalLayout box = new VerticalLayout(lbl, val, sub);
         box.addClassName(GridStyles.SUMMARY_CARD);
         box.setPadding(false);
         box.setSpacing(false);
+        box.getStyle().set("gap", "4px");
         return box;
     }
 
