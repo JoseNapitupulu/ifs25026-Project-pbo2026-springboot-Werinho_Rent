@@ -72,7 +72,7 @@ public class TangkapanView extends VerticalLayout {
         addClassName(GridStyles.PAGE);
         setPadding(true);
         setSpacing(true);
-        setSizeFull();
+        setWidthFull();
 
         summaryRow.addClassName(GridStyles.SUMMARY_ROW);
         summaryRow.setWidthFull();
@@ -80,13 +80,12 @@ public class TangkapanView extends VerticalLayout {
         VerticalLayout hero = buildHeroBanner();
 
         PageCard card = new PageCard("Daftar Catatan Tangkapan");
-        card.setHeightFull();
+        card.setWidthFull();
         card.add(buildToolbar());
         configureGrid();
+        grid.setMinHeight("420px");
         card.add(grid);
-        card.setFlexGrow(1, grid);
         add(hero, summaryRow, card);
-        setFlexGrow(1, card);
 
         refresh();
     }

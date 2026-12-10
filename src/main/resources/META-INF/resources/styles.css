@@ -133,11 +133,13 @@ vaadin-app-layout::part(drawer) {
 /* Main Page & Frosted Editorial Cards */
 .dengke-page {
     background: transparent;
+    height: auto !important;
     min-height: 100%;
     padding: 24px 32px !important;
     max-width: 1280px;
     margin: 0 auto;
     gap: 20px !important;
+    box-sizing: border-box;
 }
 
 .dengke-card {
@@ -152,6 +154,8 @@ vaadin-app-layout::part(drawer) {
 .dengke-hero {
     position: relative;
     width: 100%;
+    height: auto !important;
+    flex-shrink: 0;
     border-radius: 18px;
     overflow: hidden;
     background:
@@ -195,6 +199,8 @@ vaadin-app-layout::part(drawer) {
     border: 1px solid rgba(255, 255, 255, 0.16);
     box-sizing: border-box;
     align-items: center;
+    flex-wrap: wrap;
+    flex-shrink: 0;
     gap: 10px;
 }
 
@@ -251,6 +257,7 @@ vaadin-app-layout::part(drawer) {
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
     gap: 16px !important;
     width: 100%;
+    flex-shrink: 0;
     background: transparent;
 }
 
