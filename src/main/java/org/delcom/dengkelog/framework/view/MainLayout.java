@@ -27,6 +27,8 @@ import org.delcom.dengkelog.framework.auth.AuthSession;
  */
 public class MainLayout extends AppLayout implements BeforeEnterObserver {
 
+    private static final String NAV_LINK_CLASS = "dengke-nav-link";
+
     private final IUserRepository userRepository;
     private final HorizontalLayout userArea = new HorizontalLayout();
     private final Span adminSectionLabel = new Span("Administrasi");
@@ -78,10 +80,10 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
 
         RouterLink logbookLink = new RouterLink("Logbook Tangkapan", TangkapanView.class);
         RouterLink profileLink = new RouterLink("Profil Akun", ProfileView.class);
-        logbookLink.addClassName("dengke-nav-link");
-        profileLink.addClassName("dengke-nav-link");
-        usersLink.addClassName("dengke-nav-link");
-        userCatchesLink.addClassName("dengke-nav-link");
+        logbookLink.addClassName(NAV_LINK_CLASS);
+        profileLink.addClassName(NAV_LINK_CLASS);
+        usersLink.addClassName(NAV_LINK_CLASS);
+        userCatchesLink.addClassName(NAV_LINK_CLASS);
 
         VerticalLayout links = new VerticalLayout(
                 mainSectionLabel, logbookLink, profileLink,

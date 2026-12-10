@@ -48,30 +48,19 @@ public class RegisterView extends VerticalLayout {
         Image logo = new Image("/icons/dengkelog-mark.png", "Logo DengkeLog");
         logo.addClassName("dengke-brand-icon");
         Span dengke = new Span("Dengke");
-        dengke.getStyle().set("color", "#FFFFFF");
         Span log = new Span("Log");
-        log.getStyle().set("color", "#38BDF8");
+        log.addClassName("dengke-brand-accent-light");
         Span brandWord = new Span(dengke, log);
-        brandWord.addClassName("dengke-brand-word");
+        brandWord.addClassName("dengke-brand-word-light");
         Div brandRow = new Div(logo, brandWord);
-        brandRow.addClassName("dengke-brand");
-        brandRow.getStyle().set("margin-bottom", "12px");
+        brandRow.addClassNames("dengke-brand", "dengke-auth-brand");
 
         H1 heroTitle = new H1("Registrasi Akun Pemancing");
-        heroTitle.getStyle()
-                .set("margin", "0 0 6px")
-                .set("font-size", "1.8rem")
-                .set("color", "#FFFFFF")
-                .set("text-align", "center")
-                .set("text-shadow", "0 1px 4px rgba(6, 27, 37, 0.45)");
+        heroTitle.addClassName("dengke-auth-hero-title");
 
-        Paragraph heroSub = new Paragraph("Buat akun baru untuk menyimpan riwayat tangkapan dan dokumentasi foto di Danau Toba.");
-        heroSub.getStyle()
-                .set("margin", "0 0 20px")
-                .set("font-size", "0.92rem")
-                .set("color", "#F1F5F9")
-                .set("text-align", "center")
-                .set("max-width", "480px");
+        Paragraph heroSub = new Paragraph(
+                "Buat akun baru untuk menyimpan riwayat tangkapan dan dokumentasi foto di Danau Toba.");
+        heroSub.addClassName("dengke-auth-hero-sub");
 
         Anchor loginTab = new Anchor("/login", "Masuk");
         loginTab.addClassName("dengke-auth-tab");
@@ -82,9 +71,9 @@ public class RegisterView extends VerticalLayout {
         tabs.addClassName("dengke-auth-tabs");
 
         H2 cardTitle = new H2("Buat akun baru");
-        cardTitle.getStyle().set("margin", "6px 0 0").set("font-size", "1.2rem").set("align-self", "flex-start");
+        cardTitle.addClassName("dengke-auth-card-title");
         Paragraph cardSub = new Paragraph("Akun baru otomatis terdaftar dengan peran USER.");
-        cardSub.getStyle().set("margin", "0 0 6px").set("font-size", "0.84rem").set("color", "#475569").set("align-self", "flex-start");
+        cardSub.addClassName("dengke-auth-card-sub");
 
         fullName.setWidthFull();
         fullName.setPlaceholder("Contoh: Togar Lumbantobing");
@@ -110,12 +99,9 @@ public class RegisterView extends VerticalLayout {
         card.setMaxWidth("100%");
         card.setAlignItems(FlexComponent.Alignment.STRETCH);
 
-        Paragraph contextStrip = new Paragraph("Validasi username unik • Password minimal 8 karakter • Sesi server HttpOnly");
-        contextStrip.getStyle()
-                .set("margin-top", "18px")
-                .set("font-size", "0.8rem")
-                .set("color", "#334155")
-                .set("text-align", "center");
+        Paragraph contextStrip = new Paragraph(
+                "Validasi username unik • Password minimal 8 karakter • Sesi server HttpOnly");
+        contextStrip.addClassName("dengke-auth-context");
 
         VerticalLayout wrapper = new VerticalLayout(brandRow, heroTitle, heroSub, card, contextStrip);
         wrapper.setPadding(false);

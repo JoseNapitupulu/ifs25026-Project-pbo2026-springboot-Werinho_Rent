@@ -373,8 +373,49 @@ vaadin-app-layout::part(drawer) {
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
+.dengke-auth-brand {
+    margin-bottom: 12px;
+}
+
+.dengke-auth-hero-title {
+    margin: 0 0 6px;
+    font-size: 1.8rem;
+    color: #FFFFFF;
+    text-align: center;
+    text-shadow: 0 1px 4px rgba(6, 27, 37, 0.45);
+}
+
+.dengke-auth-hero-sub {
+    margin: 0 0 20px;
+    font-size: 0.92rem;
+    color: #F1F5F9;
+    text-align: center;
+    max-width: 480px;
+}
+
+.dengke-auth-card-title {
+    margin: 6px 0 0;
+    font-size: 1.2rem;
+    align-self: flex-start;
+}
+
+.dengke-auth-card-sub {
+    margin: 0 0 6px;
+    font-size: 0.84rem;
+    color: #475569;
+    align-self: flex-start;
+}
+
+.dengke-auth-context {
+    margin-top: 18px;
+    font-size: 0.8rem;
+    color: #334155;
+    text-align: center;
+}
+
 /* Dialogs */
 .dengke-dialog-header {
+    margin: 0;
     background: var(--dengke-sidebar);
     color: #FFFFFF;
     padding: 14px 18px;

@@ -48,6 +48,9 @@ import org.delcom.dengkelog.usecase.TangkapanUseCase;
 @PageTitle("Logbook Tangkapan - DengkeLog")
 public class TangkapanView extends VerticalLayout {
 
+    private static final String LABEL_JENIS_IKAN = "Jenis Ikan";
+    private static final String LABEL_METODE = "Metode";
+
     private final TangkapanUseCase tangkapanUseCase;
     private final TangkapanAiUseCase tangkapanAiUseCase;
     private final FileStorage fileStorage;
@@ -57,7 +60,7 @@ public class TangkapanView extends VerticalLayout {
     private final Grid<Tangkapan> grid = new Grid<>(Tangkapan.class, false);
     private final HorizontalLayout summaryRow = new HorizontalLayout();
     private final TextField search = new TextField();
-    private final ComboBox<MetodeFilter> metodeFilter = new ComboBox<>("Metode");
+    private final ComboBox<MetodeFilter> metodeFilter = new ComboBox<>(LABEL_METODE);
     private final ComboBox<SortOption> sortOption = new ComboBox<>("Urutan");
 
     public TangkapanView(TangkapanUseCase tangkapanUseCase, TangkapanAiUseCase tangkapanAiUseCase,
@@ -171,9 +174,9 @@ public class TangkapanView extends VerticalLayout {
 
     private void configureGrid() {
         grid.addColumn(Tangkapan::id).setHeader("ID").setAutoWidth(true);
-        grid.addColumn(Tangkapan::jenisIkan).setHeader("Jenis Ikan").setAutoWidth(true);
+        grid.addColumn(Tangkapan::jenisIkan).setHeader(LABEL_JENIS_IKAN).setAutoWidth(true);
         grid.addColumn(t -> presenter.formatWeight(t.beratGram())).setHeader("Berat").setAutoWidth(true);
-        grid.addComponentColumn(this::metodeBadge).setHeader("Metode").setAutoWidth(true);
+        grid.addComponentColumn(this::metodeBadge).setHeader(LABEL_METODE).setAutoWidth(true);
         grid.addColumn(Tangkapan::lokasi).setHeader("Lokasi").setAutoWidth(true);
         grid.addComponentColumn(this::photoCell).setHeader("Foto").setAutoWidth(true);
         grid.addColumn(t -> presenter.formatTimestamp(t.createdAt())).setHeader("Waktu").setAutoWidth(true);
@@ -267,10 +270,9 @@ public class TangkapanView extends VerticalLayout {
         dialog.setWidth("480px");
 
         H4 header = new H4(isEdit ? "Ubah Catatan Tangkapan" : "Tambah Catatan Tangkapan");
-        header.getStyle().set("margin", "0");
         header.addClassName(GridStyles.DIALOG_HEADER);
 
-        TextField jenisField = new TextField("Jenis Ikan");
+        TextField jenisField = new TextField(LABEL_JENIS_IKAN);
         jenisField.setPlaceholder("Contoh: Ikan Mas, Mujair, Pora-pora");
         jenisField.setWidthFull();
 
@@ -351,7 +353,6 @@ public class TangkapanView extends VerticalLayout {
         dialog.setWidth("420px");
 
         H4 header = new H4("Konfirmasi Hapus");
-        header.getStyle().set("margin", "0");
         header.addClassName(GridStyles.DIALOG_HEADER);
 
         Paragraph message = new Paragraph("Hapus catatan \"" + presenter.formatRow(tangkapan) + "\"?");
@@ -385,7 +386,6 @@ public class TangkapanView extends VerticalLayout {
         dialog.setMaxWidth("92vw");
 
         H4 header = new H4("Generate Catatan Tangkapan dari Cerita (AI)");
-        header.getStyle().set("margin", "0");
         header.addClassName(GridStyles.DIALOG_HEADER);
 
         TextArea promptArea = new TextArea("Ceritakan hasil memancing Anda hari ini");
@@ -408,10 +408,10 @@ public class TangkapanView extends VerticalLayout {
         statusText.getStyle().set("font-size", "0.85rem").set("opacity", "0.8");
 
         Grid<AiGeneratedTangkapan> previewGrid = new Grid<>(AiGeneratedTangkapan.class, false);
-        previewGrid.addColumn(AiGeneratedTangkapan::jenisIkan).setHeader("Jenis Ikan").setAutoWidth(true);
+        previewGrid.addColumn(AiGeneratedTangkapan::jenisIkan).setHeader(LABEL_JENIS_IKAN).setAutoWidth(true);
         previewGrid.addColumn(item -> presenter.formatWeight(item.beratGram()))
                 .setHeader("Berat").setAutoWidth(true);
-        previewGrid.addColumn(item -> item.metode().label()).setHeader("Metode").setAutoWidth(true);
+        previewGrid.addColumn(item -> item.metode().label()).setHeader(LABEL_METODE).setAutoWidth(true);
         previewGrid.addColumn(AiGeneratedTangkapan::lokasi).setHeader("Lokasi").setAutoWidth(true);
         previewGrid.setWidthFull();
         previewGrid.setHeight("220px");
